@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="welcome reveal">
+  <div>
+    <p class="eyebrow">KARNATAKA COFFEE MARKET</p>
+    <h2 data-en="Coffee Market Dashboard" data-kn="ಕಾಫಿ ಮಾರುಕಟ್ಟೆ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್">Coffee Market Dashboard</h2>
+    <p data-en="Track coffee prices. Understand the market. Make better selling decisions."
+       data-kn="ಕಾಫಿ ಬೆಲೆಗಳನ್ನು ಗಮನಿಸಿ. ಮಾರುಕಟ್ಟೆಯನ್ನು ಅರ್ಥಮಾಡಿಕೊಳ್ಳಿ. ಉತ್ತಮ ಮಾರಾಟ ನಿರ್ಧಾರಗಳನ್ನು ತೆಗೆದುಕೊಳ್ಳಿ.">
+       Track coffee prices. Understand the market. Make better selling decisions.
+    </p>
+  </div>
+  <div class="date-box">
+    <span>Market Overview</span>
+    <strong>Price data dashboard</strong>
+    <small>Rates appear when verified data is available</small>
+  </div>
+</section>
+
+<section id="prices">
+  <h2 class="section-title">Market Overview</h2>
+  <div class="cards">
+    <article class="price-card arabica reveal">
+      <span class="card-icon">☕</span>
+      <h3>Arabica</h3>
+      {% set arabica = latest_prices|selectattr('coffee_type', 'equalto', 'Arabica')|list %}
+      <p class="price">{% if arabica %}₹{{ "%.2f"|format(arabica[0].price * 50) }}{% else %}₹---{% endif %}</p>
+      <span>Latest recorded price per 50 kg bag</span>
+      <small>{{ arabica[0].source if arabica else 'Waiting for verified data' }}</small>
+    </article>
+    <article class="price-card robusta reveal">
+      <span class="card-icon">🌱</span>
+      <h3>Robusta</h3>
+      {% set robusta = latest_prices|selectattr('coffee_type', 'equalto', 'Robusta')|list %}
+      <p class="price">{% if robusta %}₹{{ "%.2f"|format(robusta[0].price * 50) }}{% else %}₹---{% endif %}</p>
+      <span>Latest recorded price per 50 kg bag</span>
+      <small>{{ robusta[0].source if robusta else 'Waiting for verified data' }}</small>
+    </article>
+    <article class="price-card board reveal">
+      <span class="card-icon">📊</span>
+      <h3>Local Market</h3>
+      <p class="price">₹---</p>
+      <span>Coffee Board / mandi rate</span>
+      <small>Connect local report data to display rates</small>
+    </article>
+  </div>
+  <p class="note">Market rates are displayed per 50 kg bag. Verify rates with the relevant market before selling.</p>
+</section>
+
+<section id="calculator">
+  <h2 class="section-title">Coffee Price Calculator</h2>
+  <div class="calculator reveal">
+    <p>Estimate your sale value using 50 kg bags.</p>
+    <label for="coffeeType">Coffee Type</label>
+    <select id="coffeeType">
+      <option value="Arabica">Arabica</option>
+      <option value="Robusta">Robusta</option>
+    </select>
+    <label for="quantity">Number of bags (50 kg each)</label>
+    <input type="number" id="quantity" min="1" step="1" placeholder="Enter number of bags">
+    <label for="price">Price per 50 kg bag (₹)</label>
+    <input type="number" id="price" min="0.01" step="0.01" placeholder="Enter price per bag">
+    <button type="button" onclick="calculatePrice()">Calculate Value</button>
+    <div id="result" aria-live="polite">Estimated Value: ₹0.00</div>
+  </div>
+</section>
+
+<section id="trends">
+  <h2 class="section-title">Market Trends</h2>
+  <div class="trend-panel reveal">
+    <div class="trend-heading">
+      <div>
+        <h3>Historical Price Movement</h3>
+        <p>Explore recorded Arabica and Robusta prices over time.</p>
+      </div>
+      <div class="chart-controls">
+        <select id="chart-type" aria-label="Coffee type"><option>Arabica</option><option>Robusta</option></select>
+        <select id="chart-days" aria-label="Date range"><option value="7">7 days</option><option value="30">30 days</option><option value="5y">5 years</option><option value="all">MAX</option></select>
+      </div>
+    </div>
+    <div class="chart-wrap"><canvas id="price-chart"></canvas></div>
+    <p id="chart-message" class="note">CSV history is monthly. Recent 7-day and 30-day views need recent price records.</p>
+  </div>
+  <div class="trend-box reveal">
+    <div class="trend-icon">📈</div>
+    <h3>Best Time to Sell</h3>
+    <p>Our rule-based indicator will use recent price movement to provide a simple market signal. It is an informational aid, not a guaranteed prediction.</p>
+    <span id="sell-suggestion">Suggestion will appear after sufficient verified price history is available.</span>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}
