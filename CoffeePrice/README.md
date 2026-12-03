@@ -25,8 +25,8 @@ CoffeePrice is a VTU mini-project starter for a coffee market dashboard aimed at
 ## What's included
 - Responsive CoffeePrice dashboard using the uploaded visual direction
 - Arabica and Robusta latest-price cards
-- Market cards, charts and price history displayed as INR per 50 kg bag; database records remain per kg
-- Coffee value calculator
+- Market cards, charts and price history can switch between INR per kg and INR per 50 kg bag; database records remain per kg
+- Coffee value calculator for whole 50 kg bags
 - 7-day / 30-day price trend chart
 - 5-year and MAX history chart ranges for the supplied monthly Arabica and Robusta CSV records
 - Basic rule-based trend message based on recorded history

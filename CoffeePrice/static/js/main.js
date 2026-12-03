@@ -58,7 +58,7 @@ if ("IntersectionObserver" in window) {
 // Highlight the nav link of the section currently in view
 const navLinks = document.querySelectorAll("nav a");
 const sections = Array.from(navLinks)
-    .map((link) => document.querySelector(link.getAttribute("href")))
+    .map((link) => link.hash ? document.querySelector(link.hash) : null)
     .filter(Boolean);
 
 function updateActiveNav() {
@@ -69,7 +69,7 @@ function updateActiveNav() {
         }
     });
     navLinks.forEach((link) => {
-        link.classList.toggle("active", link.getAttribute("href") === "#" + current);
+        link.classList.toggle("active", Boolean(current) && link.hash === "#" + current);
     });
 }
 
@@ -89,4 +89,35 @@ document.addEventListener("DOMContentLoaded", () => {
     toggle.textContent = kannada ? "English" : "ಕನ್ನಡ";
     document.documentElement.lang = kannada ? "kn" : "en";
   });
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  const unitSelect = document.getElementById("price-unit");
+  if (!unitSelect) return;
+
+  function updateDisplayedPrices() {
+    const multiplier = Number(unitSelect.value);
+    const unitLabel = multiplier === 1 ? "1 kg" : "50 kg bag";
+
+    document.querySelectorAll("[data-price-per-kg]").forEach((node) => {
+      const rawPrice = node.dataset.pricePerKg;
+      if (rawPrice.trim() === "") return;
+      const displayedPrice = Number(rawPrice) * multiplier;
+      if (!Number.isFinite(displayedPrice)) return;
+      node.textContent = "₹" + displayedPrice.toLocaleString("en-IN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    });
+
+    document.querySelectorAll("[data-price-unit-label]").forEach((node) => {
+      node.textContent = `Latest recorded price per ${unitLabel}`;
+    });
+    document.querySelectorAll("[data-price-unit-heading]").forEach((node) => {
+      node.textContent = `Price per ${unitLabel}`;
+    });
+  }
+
+  unitSelect.addEventListener("change", updateDisplayedPrices);
+  updateDisplayedPrices();
 });

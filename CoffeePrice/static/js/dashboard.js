@@ -3,12 +3,15 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!canvas) return;
   const typeSelect = document.getElementById("chart-type");
   const daysSelect = document.getElementById("chart-days");
+  const unitSelect = document.getElementById("price-unit");
   const message = document.getElementById("chart-message");
   let chart;
 
   async function refreshChart() {
     const type = typeSelect.value;
     const days = daysSelect.value;
+    const multiplier = Number(unitSelect.value);
+    const unitLabel = multiplier === 1 ? "1 kg" : "50 kg bag";
     const longRange = days === "5y" || days === "all";
     try {
       const response = await fetch(`/api/prices?type=${encodeURIComponent(type)}&days=${days}`);
@@ -20,8 +23,8 @@ document.addEventListener("DOMContentLoaded", () => {
         data: {
           labels: rows.map(row => row.date),
           datasets: [{
-            label: `${type} price per 50 kg bag`,
-            data: rows.map(row => row.price * 50),
+            label: `${type} price per ${unitLabel}`,
+            data: rows.map(row => row.price * multiplier),
             borderColor: "#a05b32",
             backgroundColor: "rgba(198,134,66,.12)",
             pointBackgroundColor: "#386641",
@@ -63,7 +66,7 @@ document.addEventListener("DOMContentLoaded", () => {
           },
           scales: {
             x: { ticks: { autoSkip: true, maxTicksLimit: 12 } },
-            y: { beginAtZero: false, title: { display: true, text: "Price (INR/50 kg bag)" } }
+            y: { beginAtZero: false, title: { display: true, text: `Price (INR/${unitLabel})` } }
           }
         }
       });
@@ -101,5 +104,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   typeSelect.addEventListener("change", refreshChart);
   daysSelect.addEventListener("change", refreshChart);
+  unitSelect.addEventListener("change", refreshChart);
   refreshChart();
 });

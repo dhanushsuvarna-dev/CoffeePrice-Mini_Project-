@@ -670,6 +670,8 @@ footer p {
 .flash.danger{background:#fbeaea;color:#913838}.flash.success{background:#e9f2e4;color:#285b35}
 .main-nav .language-toggle{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);color:#fff;border-radius:50px;padding:9px 15px;font:inherit;cursor:pointer}
 .main-nav .language-toggle:hover{background:var(--caramel)}
+.main-nav .price-unit-control{display:flex;align-items:center;gap:8px;padding:5px 8px;color:#f3e7d6;font-size:13px}
+.main-nav .price-unit-control select{padding:7px 10px;border:1px solid rgba(255,255,255,.28);border-radius:30px;background:#fffdf9;color:var(--text);font:inherit}
 .date-box small{font-size:11px;text-transform:none;letter-spacing:0}
 .price-card small{display:block;margin-top:12px;color:var(--muted);font-size:11px}
 .note{margin-top:14px;color:var(--muted);font-size:12.5px;font-style:italic}

@@ -21,6 +21,13 @@
     <a href="{{ url_for('home') }}#calculator">Calculator</a>
     <a href="{{ url_for('home') }}#trends">Trends</a>
     <a href="{{ url_for('prices.dashboard') }}">Price History</a>
+    <label class="price-unit-control" for="price-unit">
+      <span>Show prices per</span>
+      <select id="price-unit" aria-label="Market price unit">
+        <option value="50" selected>50 kg bag</option>
+        <option value="1">1 kg</option>
+      </select>
+    </label>
     <button id="language-toggle" class="language-toggle" type="button">ಕನ್ನಡ</button>
   </nav>
   <main>

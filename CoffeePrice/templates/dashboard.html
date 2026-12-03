@@ -3,13 +3,13 @@
 {% block content %}
 <section class="welcome compact">
   <div><p class="eyebrow">KARNATAKA COFFEE MARKET</p><h2>Price History</h2><p>Browse recorded market rates. No account is required.</p></div>
-  <div class="date-box"><span>Display unit</span><strong>₹ per 50 kg bag</strong></div>
+  <div class="date-box"><span>Display unit</span><strong>Use the selector above</strong></div>
 </section>
 <section>
   <h2 class="section-title">Recent Price History</h2>
   <div class="table-container">
-    <table><thead><tr><th>Coffee</th><th>Price per 50 kg bag</th><th>Source</th><th>Recorded at</th></tr></thead>
-    <tbody>{% for row in prices %}<tr><td>{{ row.coffee_type }}</td><td>₹{{ "%.2f"|format(row.price * 50) }}</td><td>{{ row.source }}</td><td>{{ row.recorded_at }}</td></tr>{% else %}<tr><td colspan="4">No records yet.</td></tr>{% endfor %}</tbody></table>
+    <table><thead><tr><th>Coffee</th><th data-price-unit-heading>Price per 50 kg bag</th><th>Source</th><th>Recorded at</th></tr></thead>
+    <tbody>{% for row in prices %}<tr><td>{{ row.coffee_type }}</td><td data-price-per-kg="{{ row.price }}">₹{{ "%.2f"|format(row.price * 50) }}</td><td>{{ row.source }}</td><td>{{ row.recorded_at }}</td></tr>{% else %}<tr><td colspan="4">No records yet.</td></tr>{% endfor %}</tbody></table>
   </div>
 </section>
 {% endblock %}

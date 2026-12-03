@@ -23,16 +23,16 @@
       <span class="card-icon">☕</span>
       <h3>Arabica</h3>
       {% set arabica = latest_prices|selectattr('coffee_type', 'equalto', 'Arabica')|list %}
-      <p class="price">{% if arabica %}₹{{ "%.2f"|format(arabica[0].price * 50) }}{% else %}₹---{% endif %}</p>
-      <span>Latest recorded price per 50 kg bag</span>
+      <p class="price" data-price-per-kg="{{ arabica[0].price if arabica else '' }}">{% if arabica %}₹{{ "%.2f"|format(arabica[0].price * 50) }}{% else %}₹---{% endif %}</p>
+      <span data-price-unit-label>Latest recorded price per 50 kg bag</span>
       <small>{{ arabica[0].source if arabica else 'Waiting for verified data' }}</small>
     </article>
     <article class="price-card robusta reveal">
       <span class="card-icon">🌱</span>
       <h3>Robusta</h3>
       {% set robusta = latest_prices|selectattr('coffee_type', 'equalto', 'Robusta')|list %}
-      <p class="price">{% if robusta %}₹{{ "%.2f"|format(robusta[0].price * 50) }}{% else %}₹---{% endif %}</p>
-      <span>Latest recorded price per 50 kg bag</span>
+      <p class="price" data-price-per-kg="{{ robusta[0].price if robusta else '' }}">{% if robusta %}₹{{ "%.2f"|format(robusta[0].price * 50) }}{% else %}₹---{% endif %}</p>
+      <span data-price-unit-label>Latest recorded price per 50 kg bag</span>
       <small>{{ robusta[0].source if robusta else 'Waiting for verified data' }}</small>
     </article>
     <article class="price-card board reveal">
@@ -43,7 +43,7 @@
       <small>Connect local report data to display rates</small>
     </article>
   </div>
-  <p class="note">Market rates are displayed per 50 kg bag. Verify rates with the relevant market before selling.</p>
+  <p class="note">Use the selector above to view prices per kg or per 50 kg bag. Verify rates with the relevant market before selling.</p>
 </section>
 
 <section id="calculator">
