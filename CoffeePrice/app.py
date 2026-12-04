@@ -10,29 +10,46 @@ app.register_blueprint(prices_bp)
 
 @app.route("/")
 def home():
+    local_market_prices = []
+    ico_prices = []
+    conn = None
+    cursor = None
     try:
         conn = get_db_connection()
         cursor = conn.cursor(dictionary=True)
         cursor.execute("""
-            SELECT p.coffee_type, p.price, p.unit, p.source, p.recorded_at
-            FROM coffee_prices AS p
-            WHERE p.id = (
-                SELECT p2.id
-                FROM coffee_prices AS p2
-                WHERE p2.coffee_type = p.coffee_type
-                ORDER BY p2.recorded_at DESC, p2.id DESC
-                LIMIT 1
+            SELECT p.market_type, p.coffee_type, p.product_form,
+                   p.price_low, p.price_high, p.unit, p.source, p.recorded_at
+            FROM coffee_market_prices AS p
+            WHERE p.recorded_at = (
+                SELECT MAX(p2.recorded_at)
+                FROM coffee_market_prices AS p2
+                WHERE p2.market_type = p.market_type
+                  AND p2.coffee_type = p.coffee_type
+                  AND p2.product_form = p.product_form
             )
-            ORDER BY p.coffee_type
+            ORDER BY p.market_type, p.coffee_type, p.product_form
         """)
-        latest_prices = cursor.fetchall()
-        cursor.close()
-        conn.close()
+        market_prices = cursor.fetchall()
+        local_market_prices = [
+            row for row in market_prices if row["market_type"] == "KARNATAKA_RAW"
+        ]
+        ico_prices = [
+            row for row in market_prices if row["market_type"] == "ICO_INDICATOR"
+        ]
     except Exception as exc:
-        app.logger.error("Could not load prices: %s", exc)
-        latest_prices = []
-        flash("Database is not connected yet. Check your .env settings and MySQL server.", "warning")
-    return render_template("index.html", latest_prices=latest_prices)
+        app.logger.error("Could not load market prices: %s", exc)
+        flash("Market price data is not available. Check MySQL and apply the market-price SQL setup.", "warning")
+    finally:
+        if cursor:
+            cursor.close()
+        if conn:
+            conn.close()
+    return render_template(
+        "index.html",
+        local_market_prices=local_market_prices,
+        ico_prices=ico_prices,
+    )
 
 @app.route("/health")
 def health():

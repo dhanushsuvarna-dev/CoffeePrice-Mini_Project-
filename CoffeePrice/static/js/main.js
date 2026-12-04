@@ -99,19 +99,24 @@ document.addEventListener("DOMContentLoaded", () => {
     const multiplier = Number(unitSelect.value);
     const unitLabel = multiplier === 1 ? "1 kg" : "50 kg bag";
 
-    document.querySelectorAll("[data-price-per-kg]").forEach((node) => {
-      const rawPrice = node.dataset.pricePerKg;
-      if (rawPrice.trim() === "") return;
-      const displayedPrice = Number(rawPrice) * multiplier;
-      if (!Number.isFinite(displayedPrice)) return;
-      node.textContent = "₹" + displayedPrice.toLocaleString("en-IN", {
+    document.querySelectorAll("[data-price-low-per-kg][data-price-high-per-kg]").forEach((node) => {
+      const lowPerKg = Number(node.dataset.priceLowPerKg);
+      const highPerKg = Number(node.dataset.priceHighPerKg);
+      if (!Number.isFinite(lowPerKg) || !Number.isFinite(highPerKg)) return;
+      const low = lowPerKg * multiplier;
+      const high = highPerKg * multiplier;
+      const format = (amount) => "₹" + amount.toLocaleString("en-IN", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
       });
+      node.textContent = low === high ? format(low) : `${format(low)} – ${format(high)}`;
     });
 
     document.querySelectorAll("[data-price-unit-label]").forEach((node) => {
-      node.textContent = `Latest recorded price per ${unitLabel}`;
+      const description = node.dataset.priceUnitLabel === "range"
+        ? "Karnataka price range"
+        : "ICO indicator";
+      node.textContent = `${description} per ${unitLabel}`;
     });
     document.querySelectorAll("[data-price-unit-heading]").forEach((node) => {
       node.textContent = `Price per ${unitLabel}`;

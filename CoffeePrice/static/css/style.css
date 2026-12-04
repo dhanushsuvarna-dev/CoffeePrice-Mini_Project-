@@ -692,3 +692,19 @@ footer p {
 footer{margin-top:80px}
 @media(max-width:760px){.trend-heading{align-items:flex-start;flex-direction:column}.entry-grid{grid-template-columns:1fr 1fr}.chart-wrap{height:260px}}
 @media(max-width:480px){.entry-grid{grid-template-columns:1fr}.chart-controls{width:100%}.chart-controls select{flex:1}.trend-panel{padding:20px}}
+
+.market-price-grid{grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:18px}
+.market-price-grid .price-range{font-size:clamp(20px,2.45vw,30px);letter-spacing:-.8px;white-space:nowrap}
+.market-price-grid .price-card small{overflow-wrap:anywhere}
+.ico-price-grid{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+@media(max-width:600px){.market-price-grid,.ico-price-grid{grid-template-columns:1fr}.market-price-grid .price-range{font-size:28px}}
+
+.karnataka-price-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.product-price-list{display:flex;flex-direction:column;margin-top:4px}
+.product-price-row{padding:16px 0;border-bottom:1px solid var(--sand)}
+.product-price-row:last-child{border-bottom:0;padding-bottom:0}
+.product-price-row h4{font-family:'Poppins',sans-serif;font-size:15px;color:var(--mocha);text-transform:uppercase;letter-spacing:.7px}
+.product-price-row .price-range{margin:6px 0 2px;font-size:clamp(23px,2.8vw,32px)}
+.product-price-row>span{color:var(--muted);font-size:13px}
+.product-price-row small{margin-top:5px!important}
+@media(max-width:600px){.karnataka-price-grid{grid-template-columns:1fr}}
