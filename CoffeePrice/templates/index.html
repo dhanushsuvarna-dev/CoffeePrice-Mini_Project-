@@ -31,6 +31,10 @@
             {% set form_prices = type_prices|selectattr('product_form', 'equalto', product_form)|list %}
             {% for item in form_prices %}
             <div class="product-price-row">
+              {% set product_image = 'coffee-parchment.png' if item.product_form == 'Parchment' else 'coffee-cherry.png' %}
+              <img class="product-image"
+                   src="{{ url_for('static', filename='images/' ~ product_image) }}"
+                   alt="{{ item.product_form }} coffee: {{ 'dried parchment beans' if item.product_form == 'Parchment' else 'coffee cherries on the branch' }}">
               <h4>{{ item.product_form }}</h4>
               <p class="price price-range"
                  data-price-low-per-kg="{{ item.price_low }}"
@@ -38,7 +42,7 @@
                 ₹{{ "%.2f"|format(item.price_low * 50) }}{% if item.price_low != item.price_high %} – ₹{{ "%.2f"|format(item.price_high * 50) }}{% endif %}
               </p>
               <span data-price-unit-label="range">Karnataka range per 50 kg bag</span>
-              <small>Quote date: {{ item.recorded_at.strftime('%d %b %Y') }}</small>
+              <small>Coffee Board report date: {{ item.report_date.strftime('%d %b %Y') }}</small>
               <small>{{ item.source }} · <a href="https://coffeeboard.gov.in/Market_Info.aspx" target="_blank" rel="noopener noreferrer">View report</a></small>
             </div>
             {% endfor %}
@@ -68,7 +72,7 @@
         ₹{{ "%.2f"|format(item.price_low * 50) }}
       </p>
       <span data-price-unit-label="indicator">ICO indicator per 50 kg bag</span>
-      <small>Quote date: {{ item.recorded_at.strftime('%d %b %Y') }}</small>
+      <small>Coffee Board report date: {{ item.report_date.strftime('%d %b %Y') }}</small>
       <small>{{ item.source }} · <a href="https://coffeeboard.gov.in/Market_Info.aspx" target="_blank" rel="noopener noreferrer">View report</a></small>
     </article>
     {% else %}
@@ -101,15 +105,20 @@
     <div class="trend-heading">
       <div>
         <h3>Historical Price Movement</h3>
-        <p>Explore recorded Arabica and Robusta prices over time.</p>
+        <p>Recent views show Karnataka raw prices; long-term views show international historical prices.</p>
       </div>
       <div class="chart-controls">
+        <span id="chart-source-label" class="chart-source-label">Karnataka raw prices</span>
         <select id="chart-type" aria-label="Coffee type"><option>Arabica</option><option>Robusta</option></select>
+        <label id="chart-form-control" class="chart-form-control" for="chart-form">
+          <span>Form</span>
+          <select id="chart-form" aria-label="Karnataka coffee form"><option>Parchment</option><option>Cherry</option></select>
+        </label>
         <select id="chart-days" aria-label="Date range"><option value="7">7 days</option><option value="30">30 days</option><option value="5y">5 years</option><option value="all">MAX</option></select>
       </div>
     </div>
     <div class="chart-wrap"><canvas id="price-chart"></canvas></div>
-    <p id="chart-message" class="note">CSV history is monthly. Recent 7-day and 30-day views need recent price records.</p>
+    <p id="chart-message" class="note">7/30-day ranges use Coffee Board Karnataka raw prices. 5-year/MAX ranges use the monthly international historical CSV.</p>
   </div>
   <div class="trend-box reveal">
     <div class="trend-icon">📈</div>

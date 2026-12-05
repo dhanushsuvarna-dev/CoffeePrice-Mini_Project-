@@ -19,10 +19,11 @@ def home():
         cursor = conn.cursor(dictionary=True)
         cursor.execute("""
             SELECT p.market_type, p.coffee_type, p.product_form,
-                   p.price_low, p.price_high, p.unit, p.source, p.recorded_at
+                   p.price_low, p.price_high, p.unit, p.source,
+                   p.recorded_at, p.report_date
             FROM coffee_market_prices AS p
-            WHERE p.recorded_at = (
-                SELECT MAX(p2.recorded_at)
+            WHERE p.report_date = (
+                SELECT MAX(p2.report_date)
                 FROM coffee_market_prices AS p2
                 WHERE p2.market_type = p.market_type
                   AND p2.coffee_type = p.coffee_type

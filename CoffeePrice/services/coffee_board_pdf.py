@@ -1,16 +1,19 @@
 """Download the Coffee Board daily report and extract its price tables."""
 
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from decimal import Decimal, ROUND_HALF_UP
+from html import unescape
 from html.parser import HTMLParser
 from io import BytesIO
 import re
+import time
 
 import pdfplumber
 import requests
 
 
 MARKET_INFO_URL = "https://coffeeboard.gov.in/Market_Info.aspx"
+ARCHIVES_URL = "https://coffeeboard.gov.in/Market_Info_Archives.aspx"
 SOURCE_LOCAL = "Coffee Board Daily Market Report - Karnataka raw coffee"
 SOURCE_ICO = "Coffee Board Daily Market Report - ICO indicator"
 RAW_FORMS = (
@@ -36,11 +39,55 @@ class _HiddenFieldsParser(HTMLParser):
             self.fields[values["name"]] = values.get("value", "")
 
 
+class _PostbackLinksParser(HTMLParser):
+    """Collect visible ASP.NET postback links from Coffee Board archive pages."""
+
+    def __init__(self):
+        super().__init__()
+        self.links = []
+        self.current = None
+
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() == "a":
+            values = dict(attrs)
+            self.current = {"href": values.get("href", ""), "text": []}
+
+    def handle_data(self, data):
+        if self.current is not None:
+            self.current["text"].append(data)
+
+    def handle_endtag(self, tag):
+        if tag.lower() == "a" and self.current is not None:
+            self.current["text"] = " ".join(self.current["text"]).strip()
+            self.links.append(self.current)
+            self.current = None
+
+
 def download_report_pdf():
     """Submit the Coffee Board page's PDF button and return the PDF bytes."""
+    pdf_bytes, _ = download_report_pdf_with_date()
+    return pdf_bytes
+
+
+def _report_date_from_market_page(page_text):
+    visible_text = unescape(re.sub(r"<[^>]+>", " ", page_text))
+    match = re.search(
+        r"\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\s+"
+        r"([A-Za-z]+\s+\d{1,2},\s+\d{4})\b",
+        visible_text,
+        re.IGNORECASE,
+    )
+    if not match:
+        raise ValueError("Could not find the current report date on Coffee Board's Market Info page.")
+    return datetime.strptime(match.group(1), "%B %d, %Y").date()
+
+
+def download_report_pdf_with_date():
+    """Download the current PDF and capture its publication date from the official page."""
     session = requests.Session()
     response = session.get(MARKET_INFO_URL, timeout=30)
     response.raise_for_status()
+    report_date = _report_date_from_market_page(response.text)
 
     hidden_fields = _HiddenFieldsParser()
     hidden_fields.feed(response.text)
@@ -53,7 +100,105 @@ def download_report_pdf():
         raise ValueError(
             "Coffee Board did not return a PDF. Its Market Info form may have changed."
         )
-    return pdf_response.content
+    return pdf_response.content, report_date
+
+
+def _hidden_form_fields(page_text):
+    parser = _HiddenFieldsParser()
+    parser.feed(page_text)
+    return parser.fields
+
+
+def _postback_links(page_text):
+    parser = _PostbackLinksParser()
+    parser.feed(page_text)
+    links = []
+    for link in parser.links:
+        match = re.search(r"__doPostBack\('([^']+)'", unescape(link["href"]))
+        if match:
+            links.append((link["text"], match.group(1)))
+    return links
+
+
+def _postback(session, response, target):
+    fields = _hidden_form_fields(response.text)
+    fields["__EVENTTARGET"] = target
+    fields["__EVENTARGUMENT"] = ""
+    return session.post(response.url, data=fields, timeout=45)
+
+
+def _month_number(month_name):
+    try:
+        return datetime.strptime(month_name[:3].title(), "%b").month
+    except ValueError:
+        return None
+
+
+def _months_in_range(start_date, end_date):
+    current = date(start_date.year, start_date.month, 1)
+    final = date(end_date.year, end_date.month, 1)
+    while current <= final:
+        yield current.year, current.month
+        if current.month == 12:
+            current = date(current.year + 1, 1, 1)
+        else:
+            current = date(current.year, current.month + 1, 1)
+
+
+def fetch_archived_market_prices(start_date, end_date):
+    """Fetch available archived reports and parse those within an inclusive date range."""
+    if start_date > end_date:
+        raise ValueError("The archive start date must be on or before its end date.")
+
+    session = requests.Session()
+    home_response = session.get(MARKET_INFO_URL, timeout=30)
+    home_response.raise_for_status()
+    archive_response = _postback(session, home_response, "lbnarchives")
+    archive_response.raise_for_status()
+    archive_response.url = ARCHIVES_URL
+
+    observations = []
+    imported_report_dates = []
+    issues = []
+    for year, month in _months_in_range(start_date, end_date):
+        month_link = None
+        for link_text, target in _postback_links(archive_response.text):
+            target_year = re.search(r"LinkButton(\d{4})$", target)
+            if (
+                _month_number(link_text) == month
+                and target_year
+                and int(target_year.group(1)) == year
+            ):
+                month_link = target
+                break
+        if not month_link:
+            issues.append(f"Archive month not listed: {year}-{month:02d}")
+            continue
+
+        month_response = _postback(session, archive_response, month_link)
+        month_response.raise_for_status()
+        daily_links = []
+        for link_text, target in _postback_links(month_response.text):
+            match = re.fullmatch(r"(\d{4}),([A-Za-z]{3}),(\d{1,2})", link_text)
+            if not match:
+                continue
+            report_date = datetime.strptime(link_text, "%Y,%b,%d").date()
+            if start_date <= report_date <= end_date:
+                daily_links.append((report_date, target))
+
+        for report_date, target in daily_links:
+            try:
+                pdf_response = _postback(session, month_response, target)
+                pdf_response.raise_for_status()
+                if not pdf_response.content.startswith(b"%PDF-"):
+                    raise ValueError("archive entry did not return a PDF")
+                observations.extend(extract_market_prices(pdf_response.content, report_date))
+                imported_report_dates.append(report_date)
+            except Exception as exc:
+                issues.append(f"{report_date}: {exc}")
+            time.sleep(0.25)
+
+    return observations, sorted(set(imported_report_dates)), issues
 
 
 def _cell_text(value):
@@ -125,7 +270,27 @@ def _parse_current_value(value):
     return price
 
 
-def _extract_ico_prices(tables):
+def _extract_ico_prices_from_text(text):
+    section = re.search(
+        r"ICO\s+Group\s+Indicator.*?Futures\s+Price\s+Trend",
+        text,
+        re.IGNORECASE | re.DOTALL,
+    )
+    if not section:
+        raise ValueError("Could not find the ICO indicator section in the PDF text.")
+    pairs = re.findall(
+        r"([\d,]+(?:\.\d+)?)\s*\(\s*([\d,]+(?:\.\d+)?)\s*\)",
+        section.group(0),
+    )
+    if len(pairs) < 4:
+        raise ValueError("Could not find both ICO INR/kg values in the PDF text.")
+    return {
+        "Arabica": Decimal(pairs[1][0].replace(",", "")),
+        "Robusta": Decimal(pairs[3][0].replace(",", "")),
+    }
+
+
+def _extract_ico_prices(tables, text):
     for table in tables:
         table_text = " ".join(_cell_text(cell).casefold() for row in table for cell in row)
         if "other mild arabica" not in table_text or "robusta" not in table_text:
@@ -148,11 +313,13 @@ def _extract_ico_prices(tables):
                     }
                 except ValueError:
                     continue
-    raise ValueError("Could not find ICO indicator prices quoted in INR/kg in the PDF.")
+    # Some archived reports split the indicator table across separate PDF tables.
+    # Their extracted text still keeps the four current/previous price pairs together.
+    return _extract_ico_prices_from_text(text)
 
 
-def extract_market_prices(pdf_bytes):
-    """Return six normalized INR/kg observations with their own quote dates."""
+def extract_market_prices(pdf_bytes, report_date=None):
+    """Return six INR/kg rows with quote dates and the PDF's publication date."""
     text, tables = _tables_from_pdf(pdf_bytes)
     local_date = _parse_report_date(
         text,
@@ -166,7 +333,8 @@ def extract_market_prices(pdf_bytes):
     )
 
     local_ranges = _extract_local_ranges(tables)
-    ico_prices = _extract_ico_prices(tables)
+    ico_prices = _extract_ico_prices(tables, text)
+    report_date = report_date or max(local_date, ico_date)
     observations = []
     for (coffee_type, product_form), (low_per_bag, high_per_bag) in local_ranges.items():
         low_per_kg = (low_per_bag / Decimal("50")).quantize(
@@ -177,17 +345,18 @@ def extract_market_prices(pdf_bytes):
         )
         observations.append((
             "KARNATAKA_RAW", coffee_type, product_form,
-            low_per_kg, high_per_kg, "INR/kg", SOURCE_LOCAL, local_date,
+            low_per_kg, high_per_kg, "INR/kg", SOURCE_LOCAL, local_date, report_date,
         ))
 
     for coffee_type, price_per_kg in ico_prices.items():
         observations.append((
             "ICO_INDICATOR", coffee_type, "International indicator",
-            price_per_kg, price_per_kg, "INR/kg", SOURCE_ICO, ico_date,
+            price_per_kg, price_per_kg, "INR/kg", SOURCE_ICO, ico_date, report_date,
         ))
     return observations
 
 
 def fetch_market_prices():
     """Download today's report and parse local and ICO coffee prices."""
-    return extract_market_prices(download_report_pdf())
+    pdf_bytes, report_date = download_report_pdf_with_date()
+    return extract_market_prices(pdf_bytes, report_date)

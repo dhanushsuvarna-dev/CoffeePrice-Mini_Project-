@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS coffee_market_prices (
   unit VARCHAR(20) NOT NULL DEFAULT 'INR/kg',
   source VARCHAR(255) NOT NULL,
   recorded_at DATE NOT NULL,
-  UNIQUE KEY uq_market_price_day (market_type, coffee_type, product_form, recorded_at),
-  INDEX idx_market_price_latest (market_type, recorded_at)
+  report_date DATE NOT NULL,
+  UNIQUE KEY uq_market_report_day (market_type, coffee_type, product_form, report_date),
+  INDEX idx_market_price_latest (market_type, report_date)
 );
