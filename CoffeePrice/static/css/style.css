@@ -25,7 +25,21 @@ body {
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
 }
+html[lang="kn"] body,
+html[lang="kn"] body button,
+html[lang="kn"] body input,
+html[lang="kn"] body select,
+html[lang="kn"] body textarea {
+  font-family: 'Noto Serif Kannada', serif;
+  line-height: 1.9;
+  letter-spacing: 0;
+}
 h1, h2, h3, .logo { font-family: 'Playfair Display', Georgia, serif; }
+html[lang="kn"] h1,
+html[lang="kn"] h2,
+html[lang="kn"] h3,
+html[lang="kn"] h4,
+html[lang="kn"] .logo { font-family: 'Noto Serif Kannada', serif; }
 a { color: inherit; }
 button, input, select { font: inherit; }
 

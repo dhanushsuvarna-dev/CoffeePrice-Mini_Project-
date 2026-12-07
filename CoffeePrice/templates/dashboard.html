@@ -2,10 +2,10 @@
 {% block title %}Price Records | CoffeePrice{% endblock %}
 {% block content %}
 <section>
-  <h2 class="section-title">Recent Price History</h2>
+  <h2 class="section-title" data-en="Recent Price History" data-kn="ಇತ್ತೀಚಿನ ಬೆಲೆ ಇತಿಹಾಸ">Recent Price History</h2>
   <div class="table-container">
-    <table><thead><tr><th>Coffee</th><th data-price-unit-heading>Price per 50 kg bag</th><th>Source</th><th>Recorded at</th></tr></thead>
-    <tbody>{% for row in prices %}<tr><td>{{ row.coffee_type }}</td><td data-price-per-kg="{{ row.price }}">₹{{ "%.2f"|format(row.price * 50) }}</td><td>{{ row.source }}</td><td>{{ row.recorded_at }}</td></tr>{% else %}<tr><td colspan="4">No records yet.</td></tr>{% endfor %}</tbody></table>
+    <table><thead><tr><th data-en="Coffee" data-kn="ಕಾಫಿ">Coffee</th><th data-price-unit-heading>Price per 50 kg bag</th><th data-en="Source" data-kn="ಮೂಲ">Source</th><th data-en="Recorded at" data-kn="ದಾಖಲಿಸಿದ ದಿನಾಂಕ">Recorded at</th></tr></thead>
+    <tbody>{% for row in prices %}<tr><td data-en="{{ row.coffee_type }}" data-kn="{{ 'ಅರೇಬಿಕಾ' if row.coffee_type == 'Arabica' else 'ರೊಬಸ್ಟಾ' }}">{{ row.coffee_type }}</td><td data-price-per-kg="{{ row.price }}">₹{{ "%.2f"|format(row.price * 50) }}</td><td data-en="{{ row.source }}" data-kn="{{ 'ಕಾಫಿ ಮಂಡಳಿಯ ದೈನಂದಿನ ಮಾರುಕಟ್ಟೆ ವರದಿ' if row.source.startswith('Coffee Board Daily Market Report') else row.source }}">{{ row.source }}</td><td>{{ row.recorded_at }}</td></tr>{% else %}<tr><td colspan="4" data-en="No records yet." data-kn="ಯಾವುದೇ ದಾಖಲೆಗಳಿಲ್ಲ.">No records yet.</td></tr>{% endfor %}</tbody></table>
   </div>
 </section>
 {% endblock %}

@@ -42,12 +42,12 @@ def import_market_prices():
     print(f"Karnataka report date: {local_rows[0][8]} (price date in PDF: {local_rows[0][7]})")
     for _, coffee_type, product_form, low, high, _, _, _, _ in local_rows:
         print(
-            f"{coffee_type} {product_form}: ₹{low}/kg–₹{high}/kg "
-            f"(₹{low * 50}/₹{high * 50} per 50 kg bag)"
+            f"{coffee_type} {product_form}: INR {low}/kg - INR {high}/kg "
+            f"(INR {low * 50} / INR {high * 50} per 50 kg bag)"
         )
     print(f"ICO report date: {ico_rows[0][8]} (indicator date in PDF: {ico_rows[0][7]})")
     for _, coffee_type, _, low, _, _, _, _, _ in ico_rows:
-        print(f"ICO {coffee_type}: ₹{low}/kg")
+        print(f"ICO {coffee_type}: INR {low}/kg")
     print(f"Imported or refreshed {len(observations)} Coffee Board price records.")
     snapshots = rebuild_monthly_market_csv()
     print(f"Monthly CSV refreshed: {snapshots} category/month snapshots.")

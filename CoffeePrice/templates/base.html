@@ -6,26 +6,26 @@
   <title>{% block title %}CoffeePrice | Coffee Market Dashboard{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Kannada:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
   <header class="header">
     <div class="logo">☕ CoffeePrice</div>
-    <p>International & Indian Coffee Market</p>
-    <span class="tagline">Smart Market Insights for Coffee Farmers</span>
+    <p data-en="International & Indian Coffee Market" data-kn="ಅಂತರರಾಷ್ಟ್ರೀಯ ಮತ್ತು ಭಾರತೀಯ ಕಾಫಿ ಮಾರುಕಟ್ಟೆ">International & Indian Coffee Market</p>
+    <span class="tagline" data-en="Smart Market Insights for Coffee Farmers" data-kn="ಕಾಫಿ ರೈತರಿಗೆ ಮಾರುಕಟ್ಟೆಯ ಉಪಯುಕ್ತ ಮಾಹಿತಿ">Smart Market Insights for Coffee Farmers</span>
   </header>
   <nav class="main-nav">
-    <a href="{{ url_for('home') }}#prices">Prices</a>
-    <a href="{{ url_for('home') }}#calculator">Calculator</a>
-    <a href="{{ url_for('home') }}#trends">Trends</a>
-    <a href="{{ url_for('prices.dashboard') }}">Price History</a>
+    <a href="{{ url_for('home') }}#prices" data-en="Prices" data-kn="ಬೆಲೆಗಳು">Prices</a>
+    <a href="{{ url_for('home') }}#calculator" data-en="Calculator" data-kn="ಬೆಲೆ ಲೆಕ್ಕಾಚಾರ">Calculator</a>
+    <a href="{{ url_for('home') }}#trends" data-en="Trends" data-kn="ಬೆಲೆ ಪ್ರವೃತ್ತಿ">Trends</a>
+    <a href="{{ url_for('prices.dashboard') }}" data-en="Price History" data-kn="ಬೆಲೆ ಇತಿಹಾಸ">Price History</a>
     <label class="price-unit-control" for="price-unit">
-      <span>Show prices per</span>
-      <select id="price-unit" aria-label="Market price unit">
-        <option value="50" selected>50 kg bag</option>
-        <option value="1">1 kg</option>
+      <span data-en="Show prices per" data-kn="ಬೆಲೆ ಪ್ರತಿ">Show prices per</span>
+      <select id="price-unit" aria-label="Market price unit" data-en-aria="Market price unit" data-kn-aria="ಬೆಲೆ ಘಟಕ">
+        <option value="50" selected data-en="50 kg bag" data-kn="50 ಕೆಜಿ ಚೀಲ">50 kg bag</option>
+        <option value="1" data-en="1 kg" data-kn="1 ಕೆಜಿ">1 kg</option>
       </select>
     </label>
     <button id="language-toggle" class="language-toggle" type="button">ಕನ್ನಡ</button>
@@ -40,8 +40,8 @@
   </main>
   <footer>
     <h3>☕ CoffeePrice</h3>
-    <p>Making coffee market information accessible to farmers.</p>
-    <p class="copyright">© 2026 CoffeePrice | VTU Mini Project</p>
+    <p data-en="Making coffee market information accessible to farmers." data-kn="ಕಾಫಿ ಮಾರುಕಟ್ಟೆಯ ಮಾಹಿತಿಯನ್ನು ರೈತರಿಗೆ ಸುಲಭವಾಗಿ ಲಭ್ಯವಾಗಿಸುವುದು.">Making coffee market information accessible to farmers.</p>
+    <p class="copyright" data-en="© 2026 CoffeePrice | VTU Mini Project" data-kn="© 2026 CoffeePrice | VTU ಕಿರು ಯೋಜನೆ">© 2026 CoffeePrice | VTU Mini Project</p>
   </footer>
   <script src="{{ url_for('static', filename='js/main.js') }}"></script>
   {% block scripts %}{% endblock %}

@@ -2,7 +2,7 @@
 {% block content %}
 <section class="welcome reveal">
   <div>
-    <p class="eyebrow">KARNATAKA COFFEE MARKET</p>
+    <p class="eyebrow" data-en="KARNATAKA COFFEE MARKET" data-kn="ಕರ್ನಾಟಕ ಕಾಫಿ ಮಾರುಕಟ್ಟೆ">KARNATAKA COFFEE MARKET</p>
     <h2 data-en="Coffee Market Dashboard" data-kn="ಕಾಫಿ ಮಾರುಕಟ್ಟೆ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್">Coffee Market Dashboard</h2>
     <p data-en="Track coffee prices. Understand the market. Make better selling decisions."
        data-kn="ಕಾಫಿ ಬೆಲೆಗಳನ್ನು ಗಮನಿಸಿ. ಮಾರುಕಟ್ಟೆಯನ್ನು ಅರ್ಥಮಾಡಿಕೊಳ್ಳಿ. ಉತ್ತಮ ಮಾರಾಟ ನಿರ್ಧಾರಗಳನ್ನು ತೆಗೆದುಕೊಳ್ಳಿ.">
@@ -10,22 +10,22 @@
     </p>
   </div>
   <div class="date-box">
-    <span>Market Overview</span>
-    <strong>Price data dashboard</strong>
-    <small>Rates appear when verified data is available</small>
+    <span data-en="Market Overview" data-kn="ಮಾರುಕಟ್ಟೆಯ ನೋಟ">Market Overview</span>
+    <strong data-en="Price data dashboard" data-kn="ಬೆಲೆ ಮಾಹಿತಿ ಫಲಕ">Price data dashboard</strong>
+    <small data-en="Rates appear when verified data is available" data-kn="ಪರಿಶೀಲಿಸಿದ ಬೆಲೆ ಮಾಹಿತಿ ಲಭ್ಯವಾದಾಗ ಇಲ್ಲಿ ತೋರಿಸಲಾಗುತ್ತದೆ">Rates appear when verified data is available</small>
   </div>
 </section>
 
 <section id="prices">
-  <h2 class="section-title">Karnataka Raw Coffee Prices</h2>
-  <p class="note">Coffee Board state-level reference ranges. Actual buyer offers in Udupi may differ by quality, grade, and location.</p>
+  <h2 class="section-title" data-en="Karnataka Raw Coffee Prices" data-kn="ಕರ್ನಾಟಕದ ಕಚ್ಚಾ ಕಾಫಿ ಬೆಲೆಗಳು">Karnataka Raw Coffee Prices</h2>
+  <p class="note" data-en="Coffee Board state-level reference ranges. Actual buyer offers in Udupi may differ by quality, grade, and location." data-kn="ಕಾಫಿ ಮಂಡಳಿಯ ಕರ್ನಾಟಕ ರಾಜ್ಯದ ಉಲ್ಲೇಖ ಬೆಲೆ ವ್ಯಾಪ್ತಿ. ಗುಣಮಟ್ಟ, ದರ್ಜೆ ಮತ್ತು ಸ್ಥಳದ ಆಧಾರದ ಮೇಲೆ ಉಡುಪಿಯ ಖರೀದಿದಾರರ ದರಗಳು ಬದಲಾಗಬಹುದು.">Coffee Board state-level reference ranges. Actual buyer offers in Udupi may differ by quality, grade, and location.</p>
   <div class="cards karnataka-price-grid">
     {% for coffee_type in ['Arabica', 'Robusta'] %}
       {% set type_prices = local_market_prices|selectattr('coffee_type', 'equalto', coffee_type)|list %}
       {% if type_prices %}
       <article class="price-card {{ 'arabica' if coffee_type == 'Arabica' else 'robusta' }} reveal">
         <span class="card-icon">{{ '☕' if coffee_type == 'Arabica' else '🌱' }}</span>
-        <h3>{{ coffee_type }}</h3>
+        <h3 data-en="{{ coffee_type }}" data-kn="{{ 'ಅರೇಬಿಕಾ' if coffee_type == 'Arabica' else 'ರೊಬಸ್ಟಾ' }}">{{ coffee_type }}</h3>
         <div class="product-price-list">
           {% for product_form in ['Parchment', 'Cherry'] %}
             {% set form_prices = type_prices|selectattr('product_form', 'equalto', product_form)|list %}
@@ -34,16 +34,18 @@
               {% set product_image = 'coffee-parchment.png' if item.product_form == 'Parchment' else 'coffee-cherry.png' %}
               <img class="product-image"
                    src="{{ url_for('static', filename='images/' ~ product_image) }}"
-                   alt="{{ item.product_form }} coffee: {{ 'dried parchment beans' if item.product_form == 'Parchment' else 'coffee cherries on the branch' }}">
-              <h4>{{ item.product_form }}</h4>
+                   alt="{{ item.product_form }} coffee"
+                   data-en-alt="{{ item.product_form }} coffee"
+                   data-kn-alt="{{ 'ಪಾರ್ಚ್‌ಮೆಂಟ್ ಕಾಫಿ ಬೀಜಗಳು' if item.product_form == 'Parchment' else 'ಗಿಡದ ಮೇಲಿರುವ ಕಾಫಿ ಚೆರಿ ಹಣ್ಣುಗಳು' }}">
+              <h4 data-en="{{ item.product_form }}" data-kn="{{ 'ಪಾರ್ಚ್‌ಮೆಂಟ್' if item.product_form == 'Parchment' else 'ಚೆರಿ' }}">{{ item.product_form }}</h4>
               <p class="price price-range"
                  data-price-low-per-kg="{{ item.price_low }}"
                  data-price-high-per-kg="{{ item.price_high }}">
                 ₹{{ "%.2f"|format(item.price_low * 50) }}{% if item.price_low != item.price_high %} – ₹{{ "%.2f"|format(item.price_high * 50) }}{% endif %}
               </p>
               <span data-price-unit-label="range">Karnataka range per 50 kg bag</span>
-              <small>Coffee Board report date: {{ item.report_date.strftime('%d %b %Y') }}</small>
-              <small>{{ item.source }} · <a href="https://coffeeboard.gov.in/Market_Info.aspx" target="_blank" rel="noopener noreferrer">View report</a></small>
+              <small><span data-en="Coffee Board report date: " data-kn="ಕಾಫಿ ಮಂಡಳಿ ವರದಿ ದಿನಾಂಕ: ">Coffee Board report date: </span><time data-report-date="{{ item.report_date.isoformat() }}">{{ item.report_date.strftime('%d %b %Y') }}</time></small>
+              <small><span data-en="{{ item.source }}" data-kn="ಕಾಫಿ ಮಂಡಳಿಯ ದೈನಂದಿನ ಕಚ್ಚಾ ಕಾಫಿ ಮಾರುಕಟ್ಟೆ ವರದಿ">{{ item.source }}</span> · <a href="https://coffeeboard.gov.in/Market_Info.aspx" target="_blank" rel="noopener noreferrer" data-en="View report" data-kn="ವರದಿ ನೋಡಿ">View report</a></small>
             </div>
             {% endfor %}
           {% endfor %}
@@ -52,79 +54,79 @@
       {% endif %}
     {% endfor %}
     {% if not local_market_prices %}
-    <p class="note">No Karnataka raw coffee prices have been imported yet.</p>
+    <p class="note" data-en="No Karnataka raw coffee prices have been imported yet." data-kn="ಕರ್ನಾಟಕದ ಕಚ್ಚಾ ಕಾಫಿ ಬೆಲೆಗಳನ್ನು ಇನ್ನೂ ಆಮದು ಮಾಡಿಲ್ಲ.">No Karnataka raw coffee prices have been imported yet.</p>
     {% endif %}
   </div>
-  <p class="note">The report quotes Karnataka raw coffee prices per 50 kg bag. Use the selector above to switch between the bag range and its ₹/kg equivalent.</p>
+  <p class="note" data-en="The report quotes Karnataka raw coffee prices per 50 kg bag. Use the selector above to switch between the bag range and its ₹/kg equivalent." data-kn="ವರದಿಯಲ್ಲಿ ಕರ್ನಾಟಕದ ಕಚ್ಚಾ ಕಾಫಿ ಬೆಲೆಗಳನ್ನು 50 ಕೆಜಿ ಚೀಲಕ್ಕೆ ನೀಡಲಾಗಿದೆ. ಮೇಲಿನ ಆಯ್ಕೆಯಿಂದ ಚೀಲದ ಬೆಲೆ ಮತ್ತು ಪ್ರತಿ ಕೆಜಿಯ ಬೆಲೆಯ ನಡುವೆ ಬದಲಾಯಿಸಿ.">The report quotes Karnataka raw coffee prices per 50 kg bag. Use the selector above to switch between the bag range and its ₹/kg equivalent.</p>
 </section>
 
 <section id="ico-prices">
-  <h2 class="section-title">International ICO Indicators</h2>
-  <p class="note">These are international reference prices from the Coffee Board report, separate from Karnataka raw coffee ranges.</p>
+  <h2 class="section-title" data-en="International ICO Indicators" data-kn="ಅಂತರರಾಷ್ಟ್ರೀಯ ಐಸಿಒ ಸೂಚಕ ಬೆಲೆಗಳು">International ICO Indicators</h2>
+  <p class="note" data-en="These are international reference prices from the Coffee Board report, separate from Karnataka raw coffee ranges." data-kn="ಇವು ಕಾಫಿ ಮಂಡಳಿ ವರದಿಯ ಅಂತರರಾಷ್ಟ್ರೀಯ ಉಲ್ಲೇಖ ಬೆಲೆಗಳು. ಇವು ಕರ್ನಾಟಕದ ಕಚ್ಚಾ ಕಾಫಿ ಬೆಲೆಗಳಿಂದ ಪ್ರತ್ಯೇಕವಾಗಿವೆ.">These are international reference prices from the Coffee Board report, separate from Karnataka raw coffee ranges.</p>
   <div class="cards market-price-grid ico-price-grid">
     {% for item in ico_prices %}
     <article class="price-card {{ 'arabica' if item.coffee_type == 'Arabica' else 'robusta' }} reveal">
       <span class="card-icon">📊</span>
-      <h3>{{ item.coffee_type }} ICO Indicator</h3>
+      <h3 data-en="{{ item.coffee_type }} ICO Indicator" data-kn="{{ 'ಅರೇಬಿಕಾ' if item.coffee_type == 'Arabica' else 'ರೊಬಸ್ಟಾ' }} ಐಸಿಒ ಸೂಚಕ">{{ item.coffee_type }} ICO Indicator</h3>
       <p class="price price-range"
          data-price-low-per-kg="{{ item.price_low }}"
          data-price-high-per-kg="{{ item.price_high }}">
         ₹{{ "%.2f"|format(item.price_low * 50) }}
       </p>
       <span data-price-unit-label="indicator">ICO indicator per 50 kg bag</span>
-      <small>Coffee Board report date: {{ item.report_date.strftime('%d %b %Y') }}</small>
-      <small>{{ item.source }} · <a href="https://coffeeboard.gov.in/Market_Info.aspx" target="_blank" rel="noopener noreferrer">View report</a></small>
+      <small><span data-en="Coffee Board report date: " data-kn="ಕಾಫಿ ಮಂಡಳಿ ವರದಿ ದಿನಾಂಕ: ">Coffee Board report date: </span><time data-report-date="{{ item.report_date.isoformat() }}">{{ item.report_date.strftime('%d %b %Y') }}</time></small>
+      <small><span data-en="{{ item.source }}" data-kn="ಕಾಫಿ ಮಂಡಳಿಯ ದೈನಂದಿನ ಐಸಿಒ ಸೂಚಕ ವರದಿ">{{ item.source }}</span> · <a href="https://coffeeboard.gov.in/Market_Info.aspx" target="_blank" rel="noopener noreferrer" data-en="View report" data-kn="ವರದಿ ನೋಡಿ">View report</a></small>
     </article>
     {% else %}
-    <p class="note">No ICO indicator prices have been imported yet.</p>
+    <p class="note" data-en="No ICO indicator prices have been imported yet." data-kn="ಐಸಿಒ ಸೂಚಕ ಬೆಲೆಗಳನ್ನು ಇನ್ನೂ ಆಮದು ಮಾಡಿಲ್ಲ.">No ICO indicator prices have been imported yet.</p>
     {% endfor %}
   </div>
 </section>
 
 <section id="calculator">
-  <h2 class="section-title">Coffee Price Calculator</h2>
+  <h2 class="section-title" data-en="Coffee Price Calculator" data-kn="ಕಾಫಿ ಬೆಲೆ ಲೆಕ್ಕಾಚಾರ">Coffee Price Calculator</h2>
   <div class="calculator reveal">
-    <p>Estimate your sale value using 50 kg bags.</p>
-    <label for="coffeeType">Coffee Type</label>
+    <p data-en="Estimate your sale value using 50 kg bags." data-kn="50 ಕೆಜಿ ಚೀಲಗಳ ಆಧಾರದಲ್ಲಿ ಮಾರಾಟದ ಅಂದಾಜು ಮೊತ್ತವನ್ನು ಲೆಕ್ಕಿಸಿ.">Estimate your sale value using 50 kg bags.</p>
+    <label for="coffeeType" data-en="Coffee Type" data-kn="ಕಾಫಿ ವಿಧ">Coffee Type</label>
     <select id="coffeeType">
-      <option value="Arabica">Arabica</option>
-      <option value="Robusta">Robusta</option>
+      <option value="Arabica" data-en="Arabica" data-kn="ಅರೇಬಿಕಾ">Arabica</option>
+      <option value="Robusta" data-en="Robusta" data-kn="ರೊಬಸ್ಟಾ">Robusta</option>
     </select>
-    <label for="quantity">Number of bags (50 kg each)</label>
-    <input type="number" id="quantity" min="1" step="1" placeholder="Enter number of bags">
-    <label for="price">Price per 50 kg bag (₹)</label>
-    <input type="number" id="price" min="0.01" step="0.01" placeholder="Enter price per bag">
-    <button type="button" onclick="calculatePrice()">Calculate Value</button>
-    <div id="result" aria-live="polite">Estimated Value: ₹0.00</div>
+    <label for="quantity" data-en="Number of bags (50 kg each)" data-kn="ಚೀಲಗಳ ಸಂಖ್ಯೆ (ಪ್ರತಿ ಚೀಲ 50 ಕೆಜಿ)">Number of bags (50 kg each)</label>
+    <input type="number" id="quantity" min="1" step="1" placeholder="Enter number of bags" data-en-placeholder="Enter number of bags" data-kn-placeholder="ಚೀಲಗಳ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ">
+    <label for="price" data-en="Price per 50 kg bag (₹)" data-kn="ಪ್ರತಿ 50 ಕೆಜಿ ಚೀಲದ ಬೆಲೆ (₹)">Price per 50 kg bag (₹)</label>
+    <input type="number" id="price" min="0.01" step="0.01" placeholder="Enter price per bag" data-en-placeholder="Enter price per bag" data-kn-placeholder="ಪ್ರತಿ ಚೀಲದ ಬೆಲೆಯನ್ನು ನಮೂದಿಸಿ">
+    <button type="button" onclick="calculatePrice()" data-en="Calculate Value" data-kn="ಮೊತ್ತ ಲೆಕ್ಕಿಸಿ">Calculate Value</button>
+    <div id="result" aria-live="polite" data-en="Estimated Value: ₹0.00" data-kn="ಅಂದಾಜು ಮೊತ್ತ: ₹0.00">Estimated Value: ₹0.00</div>
   </div>
 </section>
 
 <section id="trends">
-  <h2 class="section-title">Market Trends</h2>
+  <h2 class="section-title" data-en="Market Trends" data-kn="ಮಾರುಕಟ್ಟೆ ಬೆಲೆ ಪ್ರವೃತ್ತಿ">Market Trends</h2>
   <div class="trend-panel reveal">
     <div class="trend-heading">
       <div>
-        <h3>Historical Price Movement</h3>
-        <p>Recent views show Karnataka raw prices; long-term views show international historical prices.</p>
+        <h3 data-en="Historical Price Movement" data-kn="ಐತಿಹಾಸಿಕ ಬೆಲೆ ಬದಲಾವಣೆ">Historical Price Movement</h3>
+        <p data-en="Recent views show Karnataka raw prices; long-term views show international historical prices." data-kn="ಇತ್ತೀಚಿನ ಅವಧಿಯಲ್ಲಿ ಕರ್ನಾಟಕದ ಕಚ್ಚಾ ಬೆಲೆಗಳು; ದೀರ್ಘಾವಧಿಯಲ್ಲಿ ಅಂತರರಾಷ್ಟ್ರೀಯ ಐತಿಹಾಸಿಕ ಬೆಲೆಗಳು ಕಾಣಿಸುತ್ತವೆ.">Recent views show Karnataka raw prices; long-term views show international historical prices.</p>
       </div>
       <div class="chart-controls">
         <span id="chart-source-label" class="chart-source-label">Karnataka raw prices</span>
-        <select id="chart-type" aria-label="Coffee type"><option>Arabica</option><option>Robusta</option></select>
+        <select id="chart-type" aria-label="Coffee type" data-en-aria="Coffee type" data-kn-aria="ಕಾಫಿ ವಿಧ"><option data-en="Arabica" data-kn="ಅರೇಬಿಕಾ">Arabica</option><option data-en="Robusta" data-kn="ರೊಬಸ್ಟಾ">Robusta</option></select>
         <label id="chart-form-control" class="chart-form-control" for="chart-form">
-          <span>Form</span>
-          <select id="chart-form" aria-label="Karnataka coffee form"><option>Parchment</option><option>Cherry</option></select>
+          <span data-en="Form" data-kn="ಕಾಫಿ ರೂಪ">Form</span>
+          <select id="chart-form" aria-label="Karnataka coffee form" data-en-aria="Karnataka coffee form" data-kn-aria="ಕರ್ನಾಟಕ ಕಾಫಿಯ ರೂಪ"><option data-en="Parchment" data-kn="ಪಾರ್ಚ್‌ಮೆಂಟ್">Parchment</option><option data-en="Cherry" data-kn="ಚೆರಿ">Cherry</option></select>
         </label>
-        <select id="chart-days" aria-label="Date range"><option value="7">7 days</option><option value="30">30 days</option><option value="5y">5 years</option><option value="all">MAX</option></select>
+        <select id="chart-days" aria-label="Date range" data-en-aria="Date range" data-kn-aria="ದಿನಾಂಕದ ಅವಧಿ"><option value="7" data-en="7 days" data-kn="7 ದಿನಗಳು">7 days</option><option value="30" data-en="30 days" data-kn="30 ದಿನಗಳು">30 days</option><option value="5y" data-en="5 years" data-kn="5 ವರ್ಷಗಳು">5 years</option><option value="all" data-en="MAX" data-kn="ಗರಿಷ್ಠ">MAX</option></select>
       </div>
     </div>
     <div class="chart-wrap"><canvas id="price-chart"></canvas></div>
-    <p id="chart-message" class="note">7/30-day ranges use Coffee Board Karnataka raw prices. 5-year/MAX ranges use the monthly international historical CSV.</p>
+    <p id="chart-message" class="note" data-en="7/30-day ranges use Coffee Board Karnataka raw prices. 5-year/MAX ranges use the monthly international historical CSV." data-kn="7/30 ದಿನಗಳ ಅವಧಿಗೆ ಕಾಫಿ ಮಂಡಳಿಯ ಕರ್ನಾಟಕದ ಕಚ್ಚಾ ಬೆಲೆಗಳನ್ನು ಬಳಸಲಾಗುತ್ತದೆ. 5 ವರ್ಷ/ಗರಿಷ್ಠ ಅವಧಿಗೆ ಮಾಸಿಕ ಅಂತರರಾಷ್ಟ್ರೀಯ ಐತಿಹಾಸಿಕ CSV ಬಳಸಲಾಗುತ್ತದೆ.">7/30-day ranges use Coffee Board Karnataka raw prices. 5-year/MAX ranges use the monthly international historical CSV.</p>
   </div>
   <div class="trend-box reveal">
     <div class="trend-icon">📈</div>
-    <h3>Best Time to Sell</h3>
-    <p>Our rule-based indicator will use recent price movement to provide a simple market signal. It is an informational aid, not a guaranteed prediction.</p>
-    <span id="sell-suggestion">Suggestion will appear after sufficient verified price history is available.</span>
+    <h3 data-en="Best Time to Sell" data-kn="ಮಾರಾಟಕ್ಕೆ ಸೂಕ್ತ ಸಮಯ">Best Time to Sell</h3>
+    <p data-en="Our rule-based indicator will use recent price movement to provide a simple market signal. It is an informational aid, not a guaranteed prediction." data-kn="ಇತ್ತೀಚಿನ ಬೆಲೆ ಬದಲಾವಣೆಯ ಆಧಾರದ ಮೇಲೆ ಸರಳ ಮಾರುಕಟ್ಟೆ ಸೂಚನೆಯನ್ನು ನೀಡಲಾಗುತ್ತದೆ. ಇದು ಮಾಹಿತಿಗಾಗಿ ಮಾತ್ರ; ಖಚಿತ ಭವಿಷ್ಯವಾಣಿ ಅಲ್ಲ.">Our rule-based indicator will use recent price movement to provide a simple market signal. It is an informational aid, not a guaranteed prediction.</p>
+    <span id="sell-suggestion" data-en="Suggestion will appear after sufficient verified price history is available." data-kn="ಸಾಕಷ್ಟು ಪರಿಶೀಲಿತ ಬೆಲೆ ಇತಿಹಾಸ ಲಭ್ಯವಾದ ನಂತರ ಸೂಚನೆ ಕಾಣಿಸುತ್ತದೆ.">Suggestion will appear after sufficient verified price history is available.</span>
   </div>
 </section>
 {% endblock %}

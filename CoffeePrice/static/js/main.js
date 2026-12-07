@@ -1,128 +1,173 @@
+const COFFEE_KN = {
+  Arabica: "ಅರೇಬಿಕಾ",
+  Robusta: "ರೊಬಸ್ಟಾ"
+};
+
+function currentLanguage() {
+  return document.documentElement.lang === "kn" ? "kn" : "en";
+}
+
+function applyLanguage(language, save = true) {
+  const lang = language === "kn" ? "kn" : "en";
+  document.documentElement.lang = lang;
+
+  document.querySelectorAll("[data-en][data-kn]").forEach((node) => {
+    node.textContent = lang === "kn" ? node.dataset.kn : node.dataset.en;
+  });
+  document.querySelectorAll("[data-en-placeholder][data-kn-placeholder]").forEach((node) => {
+    node.placeholder = lang === "kn" ? node.dataset.knPlaceholder : node.dataset.enPlaceholder;
+  });
+  document.querySelectorAll("[data-en-aria][data-kn-aria]").forEach((node) => {
+    node.setAttribute("aria-label", lang === "kn" ? node.dataset.knAria : node.dataset.enAria);
+  });
+  document.querySelectorAll("[data-en-alt][data-kn-alt]").forEach((node) => {
+    node.alt = lang === "kn" ? node.dataset.knAlt : node.dataset.enAlt;
+  });
+  document.querySelectorAll("[data-report-date]").forEach((node) => {
+    const date = new Date(`${node.dataset.reportDate}T00:00:00`);
+    node.textContent = new Intl.DateTimeFormat(lang === "kn" ? "kn-IN" : "en-IN", {
+      day: "2-digit", month: "short", year: "numeric"
+    }).format(date);
+  });
+
+  const toggle = document.getElementById("language-toggle");
+  if (toggle) toggle.textContent = lang === "kn" ? "English" : "ಕನ್ನಡ";
+  if (save) localStorage.setItem("coffeeprice-language", lang);
+
+  document.dispatchEvent(new CustomEvent("coffeeprice:languagechange", {
+    detail: { language: lang }
+  }));
+}
+
 function calculatePrice() {
+  const quantityInput = document.getElementById("quantity");
+  const priceInput = document.getElementById("price");
+  const coffeeType = document.getElementById("coffeeType").value;
+  const bagCount = Number(quantityInput.value);
+  const price = Number(priceInput.value);
+  const result = document.getElementById("result");
+  const kannada = currentLanguage() === "kn";
 
-    let bagCount = Number(document.getElementById("quantity").value);
-    let price = Number(document.getElementById("price").value);
-    let coffeeType = document.getElementById("coffeeType").value;
+  result.classList.remove("pop", "error");
+  void result.offsetWidth;
+  result.dataset.hasCalculation = "true";
 
-    let result = document.getElementById("result");
+  if (
+    quantityInput.value.trim() === "" ||
+    priceInput.value.trim() === "" ||
+    !Number.isInteger(bagCount) ||
+    !Number.isFinite(price) ||
+    bagCount <= 0 ||
+    price <= 0
+  ) {
+    result.innerText = kannada
+      ? "ಚೀಲಗಳ ಪೂರ್ಣ ಸಂಖ್ಯೆಯನ್ನು ಮತ್ತು ಸರಿಯಾದ ಪ್ರತಿ ಚೀಲದ ಬೆಲೆಯನ್ನು ನಮೂದಿಸಿ."
+      : "Enter a whole number of bags and a valid price per bag.";
+    result.classList.add("error", "pop");
+    return;
+  }
 
-    // Restart the pop animation on every click
-    result.classList.remove("pop", "error");
-    void result.offsetWidth;
-
-    if (
-        document.getElementById("quantity").value.trim() === "" ||
-        document.getElementById("price").value.trim() === "" ||
-        !Number.isInteger(bagCount) ||
-        !Number.isFinite(price) ||
-        bagCount <= 0 ||
-        price <= 0
-    ) {
-        result.innerText = "Enter a whole number of bags and a valid price per bag.";
-        result.classList.add("error", "pop");
-        return;
-    }
-
-    let total = bagCount * price;
-
-    result.innerText =
-        coffeeType + " estimated value for " + bagCount + " bag(s): ₹" +
-        total.toLocaleString("en-IN", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        });
-    result.classList.add("pop");
+  const total = bagCount * price;
+  const formattedTotal = total.toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+  const typeName = kannada ? COFFEE_KN[coffeeType] : coffeeType;
+  result.innerText = kannada
+    ? `${typeName} — ${bagCount} ಚೀಲಗಳ ಅಂದಾಜು ಮೊತ್ತ: ₹${formattedTotal}`
+    : `${typeName} estimated value for ${bagCount} bag(s): ₹${formattedTotal}`;
+  result.classList.add("pop");
 }
 
-// Fade-in sections as they scroll into view
-const revealItems = document.querySelectorAll(".reveal");
-
-if ("IntersectionObserver" in window) {
-    const revealObserver = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add("visible");
-                revealObserver.unobserve(entry.target);
-            }
-        });
-    }, { threshold: 0.12 });
-
-    revealItems.forEach((el, i) => {
-        el.style.transitionDelay = (i % 3) * 90 + "ms";
-        revealObserver.observe(el);
-    });
-} else {
-    revealItems.forEach((el) => el.classList.add("visible"));
-}
-
-// Highlight the nav link of the section currently in view
-const navLinks = document.querySelectorAll("nav a");
-const sections = Array.from(navLinks)
-    .map((link) => link.hash ? document.querySelector(link.hash) : null)
-    .filter(Boolean);
-
-function updateActiveNav() {
-    let current = null;
-    sections.forEach((section) => {
-        if (section.getBoundingClientRect().top <= window.innerHeight * 0.4) {
-            current = section.id;
-        }
-    });
-    navLinks.forEach((link) => {
-        link.classList.toggle("active", Boolean(current) && link.hash === "#" + current);
-    });
-}
-
-window.addEventListener("scroll", updateActiveNav, { passive: true });
-updateActiveNav();
-
-// Small English/Kannada text toggle for the main dashboard.
 document.addEventListener("DOMContentLoaded", () => {
   const toggle = document.getElementById("language-toggle");
-  if (!toggle) return;
-  let kannada = false;
-  toggle.addEventListener("click", () => {
-    kannada = !kannada;
-    document.querySelectorAll("[data-en][data-kn]").forEach((node) => {
-      node.textContent = kannada ? node.dataset.kn : node.dataset.en;
-    });
-    toggle.textContent = kannada ? "English" : "ಕನ್ನಡ";
-    document.documentElement.lang = kannada ? "kn" : "en";
-  });
-});
-
-document.addEventListener("DOMContentLoaded", () => {
-  const unitSelect = document.getElementById("price-unit");
-  if (!unitSelect) return;
-
-  function updateDisplayedPrices() {
-    const multiplier = Number(unitSelect.value);
-    const unitLabel = multiplier === 1 ? "1 kg" : "50 kg bag";
-
-    document.querySelectorAll("[data-price-low-per-kg][data-price-high-per-kg]").forEach((node) => {
-      const lowPerKg = Number(node.dataset.priceLowPerKg);
-      const highPerKg = Number(node.dataset.priceHighPerKg);
-      if (!Number.isFinite(lowPerKg) || !Number.isFinite(highPerKg)) return;
-      const low = lowPerKg * multiplier;
-      const high = highPerKg * multiplier;
-      const format = (amount) => "₹" + amount.toLocaleString("en-IN", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      });
-      node.textContent = low === high ? format(low) : `${format(low)} – ${format(high)}`;
-    });
-
-    document.querySelectorAll("[data-price-unit-label]").forEach((node) => {
-      const description = node.dataset.priceUnitLabel === "range"
-        ? "Karnataka price range"
-        : "ICO indicator";
-      node.textContent = `${description} per ${unitLabel}`;
-    });
-    document.querySelectorAll("[data-price-unit-heading]").forEach((node) => {
-      node.textContent = `Price per ${unitLabel}`;
+  const savedLanguage = localStorage.getItem("coffeeprice-language") || "en";
+  applyLanguage(savedLanguage, false);
+  if (toggle) {
+    toggle.addEventListener("click", () => {
+      applyLanguage(currentLanguage() === "kn" ? "en" : "kn");
     });
   }
 
-  unitSelect.addEventListener("change", updateDisplayedPrices);
+  document.addEventListener("coffeeprice:languagechange", () => {
+    const result = document.getElementById("result");
+    if (result?.dataset.hasCalculation === "true") calculatePrice();
+    updateDisplayedPrices();
+  });
+});
+
+// Fade sections in as they scroll into view.
+const revealItems = document.querySelectorAll(".reveal");
+if ("IntersectionObserver" in window) {
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("visible");
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  revealItems.forEach((el, i) => {
+    el.style.transitionDelay = (i % 3) * 90 + "ms";
+    revealObserver.observe(el);
+  });
+} else {
+  revealItems.forEach((el) => el.classList.add("visible"));
+}
+
+// Highlight the nav link for the section currently in view.
+const navLinks = document.querySelectorAll("nav a");
+const sections = Array.from(navLinks)
+  .map((link) => link.hash ? document.querySelector(link.hash) : null)
+  .filter(Boolean);
+function updateActiveNav() {
+  let current = null;
+  sections.forEach((section) => {
+    if (section.getBoundingClientRect().top <= window.innerHeight * 0.4) current = section.id;
+  });
+  navLinks.forEach((link) => {
+    link.classList.toggle("active", Boolean(current) && link.hash === `#${current}`);
+  });
+}
+window.addEventListener("scroll", updateActiveNav, { passive: true });
+updateActiveNav();
+
+function updateDisplayedPrices() {
+  const unitSelect = document.getElementById("price-unit");
+  if (!unitSelect) return;
+  const multiplier = Number(unitSelect.value);
+  const kannada = currentLanguage() === "kn";
+  const unitLabel = kannada
+    ? (multiplier === 1 ? "1 ಕೆಜಿ" : "50 ಕೆಜಿ ಚೀಲ")
+    : (multiplier === 1 ? "1 kg" : "50 kg bag");
+
+  document.querySelectorAll("[data-price-low-per-kg][data-price-high-per-kg]").forEach((node) => {
+    const lowPerKg = Number(node.dataset.priceLowPerKg);
+    const highPerKg = Number(node.dataset.priceHighPerKg);
+    if (!Number.isFinite(lowPerKg) || !Number.isFinite(highPerKg)) return;
+    const format = (amount) => `₹${amount.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const low = format(lowPerKg * multiplier);
+    const high = format(highPerKg * multiplier);
+    node.textContent = low === high ? low : `${low} – ${high}`;
+  });
+
+  document.querySelectorAll("[data-price-unit-label]").forEach((node) => {
+    const isRange = node.dataset.priceUnitLabel === "range";
+    const label = kannada
+      ? (isRange ? "ಕರ್ನಾಟಕದ ಬೆಲೆ ವ್ಯಾಪ್ತಿ" : "ಐಸಿಒ ಸೂಚಕ ಬೆಲೆ")
+      : (isRange ? "Karnataka price range" : "ICO indicator");
+    node.textContent = kannada
+      ? `${label} — ${multiplier === 1 ? "ಪ್ರತಿ ಕೆಜಿಗೆ" : "ಪ್ರತಿ 50 ಕೆಜಿ ಚೀಲಕ್ಕೆ"}`
+      : `${label} per ${unitLabel}`;
+  });
+
+  document.querySelectorAll("[data-price-unit-heading]").forEach((node) => {
+    node.textContent = kannada ? `${unitLabel}ಗೆ ಬೆಲೆ` : `Price per ${unitLabel}`;
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const unitSelect = document.getElementById("price-unit");
+  if (unitSelect) unitSelect.addEventListener("change", updateDisplayedPrices);
   updateDisplayedPrices();
 });
