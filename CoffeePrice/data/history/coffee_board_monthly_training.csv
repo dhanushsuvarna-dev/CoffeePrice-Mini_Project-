@@ -1,0 +1,9 @@
+month_start,market_type,coffee_type,product_form,report_count,first_report_date,last_report_date,avg_low_inr_per_kg,avg_high_inr_per_kg,avg_midpoint_inr_per_kg,source
+2026-11-01,KARNATAKA_RAW,Arabica,Cherry,16,2026-11-06,2026-11-30,231.75,260.75,246.25,Coffee Board Daily Market Report - Karnataka raw coffee
+2026-11-01,KARNATAKA_RAW,Arabica,Parchment,16,2026-11-06,2026-11-30,446.62,458.81,452.72,Coffee Board Daily Market Report - Karnataka raw coffee
+2026-11-01,KARNATAKA_RAW,Robusta,Cherry,16,2026-11-06,2026-11-30,191.88,207.25,199.56,Coffee Board Daily Market Report - Karnataka raw coffee
+2026-11-01,KARNATAKA_RAW,Robusta,Parchment,16,2026-11-06,2026-11-30,339.50,350.88,345.19,Coffee Board Daily Market Report - Karnataka raw coffee
+2026-12-01,KARNATAKA_RAW,Arabica,Cherry,7,2026-12-01,2026-12-09,210.00,240.00,225.00,Coffee Board Daily Market Report - Karnataka raw coffee
+2026-12-01,KARNATAKA_RAW,Arabica,Parchment,7,2026-12-01,2026-12-09,430.29,441.43,435.86,Coffee Board Daily Market Report - Karnataka raw coffee
+2026-12-01,KARNATAKA_RAW,Robusta,Cherry,7,2026-12-01,2026-12-09,182.71,199.43,191.07,Coffee Board Daily Market Report - Karnataka raw coffee
+2026-12-01,KARNATAKA_RAW,Robusta,Parchment,7,2026-12-01,2026-12-09,320.00,331.14,325.57,Coffee Board Daily Market Report - Karnataka raw coffee

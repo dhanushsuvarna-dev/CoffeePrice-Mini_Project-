@@ -18,7 +18,7 @@
 
 <section id="prices">
   <h2 class="section-title" data-en="Karnataka Raw Coffee Prices" data-kn="ಕರ್ನಾಟಕದ ಕಚ್ಚಾ ಕಾಫಿ ಬೆಲೆಗಳು">Karnataka Raw Coffee Prices</h2>
-  <p class="note" data-en="Coffee Board state-level reference ranges. Actual buyer offers in Udupi may differ by quality, grade, and location." data-kn="ಕಾಫಿ ಮಂಡಳಿಯ ಕರ್ನಾಟಕ ರಾಜ್ಯದ ಉಲ್ಲೇಖ ಬೆಲೆ ವ್ಯಾಪ್ತಿ. ಗುಣಮಟ್ಟ, ದರ್ಜೆ ಮತ್ತು ಸ್ಥಳದ ಆಧಾರದ ಮೇಲೆ ಉಡುಪಿಯ ಖರೀದಿದಾರರ ದರಗಳು ಬದಲಾಗಬಹುದು.">Coffee Board state-level reference ranges. Actual buyer offers in Udupi may differ by quality, grade, and location.</p>
+  <p class="note" data-en="Coffee Board state-level reference ranges. Actual buyer offers may differ by quality, grade, and location." data-kn="ಕಾಫಿ ಮಂಡಳಿಯ ಕರ್ನಾಟಕ ರಾಜ್ಯದ ಉಲ್ಲೇಖ ಬೆಲೆ ವ್ಯಾಪ್ತಿ. ಗುಣಮಟ್ಟ, ದರ್ಜೆ ಮತ್ತು ಸ್ಥಳದ ಆಧಾರದ ಮೇಲೆ ಖರೀದಿದಾರರ ದರಗಳು ಬದಲಾಗಬಹುದು.">Coffee Board state-level reference ranges. Actual buyer offers may differ by quality, grade, and location.</p>
   <div class="cards karnataka-price-grid">
     {% for coffee_type in ['Arabica', 'Robusta'] %}
       {% set type_prices = local_market_prices|selectattr('coffee_type', 'equalto', coffee_type)|list %}
@@ -44,8 +44,11 @@
                 ₹{{ "%.2f"|format(item.price_low * 50) }}{% if item.price_low != item.price_high %} – ₹{{ "%.2f"|format(item.price_high * 50) }}{% endif %}
               </p>
               <span data-price-unit-label="range">Karnataka range per 50 kg bag</span>
+              <small class="price-movement" data-price-movement
+                     data-change-low-per-kg="{{ item.change_low_per_kg if item.change_low_per_kg is not none else '' }}"
+                     data-change-high-per-kg="{{ item.change_high_per_kg if item.change_high_per_kg is not none else '' }}">
+              </small>
               <small><span data-en="Coffee Board report date: " data-kn="ಕಾಫಿ ಮಂಡಳಿ ವರದಿ ದಿನಾಂಕ: ">Coffee Board report date: </span><time data-report-date="{{ item.report_date.isoformat() }}">{{ item.report_date.strftime('%d %b %Y') }}</time></small>
-              <small><span data-en="{{ item.source }}" data-kn="ಕಾಫಿ ಮಂಡಳಿಯ ದೈನಂದಿನ ಕಚ್ಚಾ ಕಾಫಿ ಮಾರುಕಟ್ಟೆ ವರದಿ">{{ item.source }}</span> · <a href="https://coffeeboard.gov.in/Market_Info.aspx" target="_blank" rel="noopener noreferrer" data-en="View report" data-kn="ವರದಿ ನೋಡಿ">View report</a></small>
             </div>
             {% endfor %}
           {% endfor %}
@@ -58,6 +61,7 @@
     {% endif %}
   </div>
   <p class="note" data-en="The report quotes Karnataka raw coffee prices per 50 kg bag. Use the selector above to switch between the bag range and its ₹/kg equivalent." data-kn="ವರದಿಯಲ್ಲಿ ಕರ್ನಾಟಕದ ಕಚ್ಚಾ ಕಾಫಿ ಬೆಲೆಗಳನ್ನು 50 ಕೆಜಿ ಚೀಲಕ್ಕೆ ನೀಡಲಾಗಿದೆ. ಮೇಲಿನ ಆಯ್ಕೆಯಿಂದ ಚೀಲದ ಬೆಲೆ ಮತ್ತು ಪ್ರತಿ ಕೆಜಿಯ ಬೆಲೆಯ ನಡುವೆ ಬದಲಾಯಿಸಿ.">The report quotes Karnataka raw coffee prices per 50 kg bag. Use the selector above to switch between the bag range and its ₹/kg equivalent.</p>
+  <p class="note" data-en="Images are for illustration only and may not show the actual coffee or coffee products quoted." data-kn="ಚಿತ್ರಗಳು ಕೇವಲ ವಿವರಣಾತ್ಮಕವಾಗಿವೆ; ಅವು ಉಲ್ಲೇಖಿಸಲಾದ ನಿಜವಾದ ಕಾಫಿ ಅಥವಾ ಕಾಫಿ ಉತ್ಪನ್ನಗಳನ್ನು ತೋರಿಸದೇ ಇರಬಹುದು.">Images are for illustration only and may not show the actual coffee or coffee products quoted.</p>
 </section>
 
 <section id="ico-prices">
@@ -75,7 +79,6 @@
       </p>
       <span data-price-unit-label="indicator">ICO indicator per 50 kg bag</span>
       <small><span data-en="Coffee Board report date: " data-kn="ಕಾಫಿ ಮಂಡಳಿ ವರದಿ ದಿನಾಂಕ: ">Coffee Board report date: </span><time data-report-date="{{ item.report_date.isoformat() }}">{{ item.report_date.strftime('%d %b %Y') }}</time></small>
-      <small><span data-en="{{ item.source }}" data-kn="ಕಾಫಿ ಮಂಡಳಿಯ ದೈನಂದಿನ ಐಸಿಒ ಸೂಚಕ ವರದಿ">{{ item.source }}</span> · <a href="https://coffeeboard.gov.in/Market_Info.aspx" target="_blank" rel="noopener noreferrer" data-en="View report" data-kn="ವರದಿ ನೋಡಿ">View report</a></small>
     </article>
     {% else %}
     <p class="note" data-en="No ICO indicator prices have been imported yet." data-kn="ಐಸಿಒ ಸೂಚಕ ಬೆಲೆಗಳನ್ನು ಇನ್ನೂ ಆಮದು ಮಾಡಿಲ್ಲ.">No ICO indicator prices have been imported yet.</p>
@@ -111,16 +114,16 @@
       </div>
       <div class="chart-controls">
         <span id="chart-source-label" class="chart-source-label">Karnataka raw prices</span>
-        <select id="chart-type" aria-label="Coffee type" data-en-aria="Coffee type" data-kn-aria="ಕಾಫಿ ವಿಧ"><option data-en="Arabica" data-kn="ಅರೇಬಿಕಾ">Arabica</option><option data-en="Robusta" data-kn="ರೊಬಸ್ಟಾ">Robusta</option></select>
+        <select id="chart-type" aria-label="Coffee type" data-en-aria="Coffee type" data-kn-aria="ಕಾಫಿ ವಿಧ"><option value="Arabica" data-en="Arabica" data-kn="ಅರೇಬಿಕಾ">Arabica</option><option value="Robusta" data-en="Robusta" data-kn="ರೊಬಸ್ಟಾ">Robusta</option></select>
         <label id="chart-form-control" class="chart-form-control" for="chart-form">
           <span data-en="Form" data-kn="ಕಾಫಿ ರೂಪ">Form</span>
-          <select id="chart-form" aria-label="Karnataka coffee form" data-en-aria="Karnataka coffee form" data-kn-aria="ಕರ್ನಾಟಕ ಕಾಫಿಯ ರೂಪ"><option data-en="Parchment" data-kn="ಪಾರ್ಚ್‌ಮೆಂಟ್">Parchment</option><option data-en="Cherry" data-kn="ಚೆರಿ">Cherry</option></select>
+          <select id="chart-form" aria-label="Karnataka coffee form" data-en-aria="Karnataka coffee form" data-kn-aria="ಕರ್ನಾಟಕ ಕಾಫಿಯ ರೂಪ"><option value="Parchment" data-en="Parchment" data-kn="ಪಾರ್ಚ್‌ಮೆಂಟ್">Parchment</option><option value="Cherry" data-en="Cherry" data-kn="ಚೆರಿ">Cherry</option></select>
         </label>
-        <select id="chart-days" aria-label="Date range" data-en-aria="Date range" data-kn-aria="ದಿನಾಂಕದ ಅವಧಿ"><option value="7" data-en="7 days" data-kn="7 ದಿನಗಳು">7 days</option><option value="30" data-en="30 days" data-kn="30 ದಿನಗಳು">30 days</option><option value="5y" data-en="5 years" data-kn="5 ವರ್ಷಗಳು">5 years</option><option value="all" data-en="MAX" data-kn="ಗರಿಷ್ಠ">MAX</option></select>
+        <select id="chart-days" aria-label="Date range" data-en-aria="Date range" data-kn-aria="ದಿನಾಂಕದ ಅವಧಿ"><option value="7" data-en="7 latest reports" data-kn="ಕೊನೆಯ 7 ವರದಿಗಳು">7 latest reports</option><option value="30" data-en="30 days" data-kn="30 ದಿನಗಳು">30 days</option><option value="5y" data-en="5 years" data-kn="5 ವರ್ಷಗಳು">5 years</option><option value="all" data-en="MAX" data-kn="ಗರಿಷ್ಠ">MAX</option></select>
       </div>
     </div>
     <div class="chart-wrap"><canvas id="price-chart"></canvas></div>
-    <p id="chart-message" class="note" data-en="7/30-day ranges use Coffee Board Karnataka raw prices. 5-year/MAX ranges use the monthly international historical CSV." data-kn="7/30 ದಿನಗಳ ಅವಧಿಗೆ ಕಾಫಿ ಮಂಡಳಿಯ ಕರ್ನಾಟಕದ ಕಚ್ಚಾ ಬೆಲೆಗಳನ್ನು ಬಳಸಲಾಗುತ್ತದೆ. 5 ವರ್ಷ/ಗರಿಷ್ಠ ಅವಧಿಗೆ ಮಾಸಿಕ ಅಂತರರಾಷ್ಟ್ರೀಯ ಐತಿಹಾಸಿಕ CSV ಬಳಸಲಾಗುತ್ತದೆ.">7/30-day ranges use Coffee Board Karnataka raw prices. 5-year/MAX ranges use the monthly international historical CSV.</p>
+    <p id="chart-message" class="note" data-en="The 7-report view uses the latest available Coffee Board reports; 30 days uses the calendar date range. 5-year/MAX uses monthly international historical CSV data." data-kn="7 ವರದಿ ದೃಶ್ಯವು ಲಭ್ಯವಿರುವ ಇತ್ತೀಚಿನ ಕಾಫಿ ಮಂಡಳಿ ವರದಿಗಳನ್ನು ಬಳಸುತ್ತದೆ; 30 ದಿನಗಳು ಕ್ಯಾಲೆಂಡರ್ ದಿನಾಂಕದ ಅವಧಿಯನ್ನು ಬಳಸುತ್ತವೆ. 5 ವರ್ಷ/ಗರಿಷ್ಠಕ್ಕೆ ಮಾಸಿಕ ಅಂತರರಾಷ್ಟ್ರೀಯ CSV ಬೆಲೆ ಇತಿಹಾಸ ಬಳಸಲಾಗುತ್ತದೆ.">The 7-report view uses the latest available Coffee Board reports; 30 days uses the calendar date range. 5-year/MAX uses monthly international historical CSV data.</p>
   </div>
   <div class="trend-box reveal">
     <div class="trend-icon">📈</div>

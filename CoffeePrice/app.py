@@ -18,20 +18,41 @@ def home():
         conn = get_db_connection()
         cursor = conn.cursor(dictionary=True)
         cursor.execute("""
-            SELECT p.market_type, p.coffee_type, p.product_form,
-                   p.price_low, p.price_high, p.unit, p.source,
-                   p.recorded_at, p.report_date
-            FROM coffee_market_prices AS p
-            WHERE p.report_date = (
-                SELECT MAX(p2.report_date)
-                FROM coffee_market_prices AS p2
-                WHERE p2.market_type = p.market_type
-                  AND p2.coffee_type = p.coffee_type
-                  AND p2.product_form = p.product_form
-            )
-            ORDER BY p.market_type, p.coffee_type, p.product_form
+            SELECT market_type, coffee_type, product_form, price_low, price_high,
+                   unit, source, recorded_at, report_date, report_rank
+            FROM (
+                SELECT p.market_type, p.coffee_type, p.product_form,
+                       p.price_low, p.price_high, p.unit, p.source,
+                       p.recorded_at, p.report_date,
+                       ROW_NUMBER() OVER (
+                           PARTITION BY p.market_type, p.coffee_type, p.product_form
+                           ORDER BY p.report_date DESC
+                       ) AS report_rank
+                FROM coffee_market_prices AS p
+            ) AS ranked_prices
+            WHERE report_rank <= 2
+            ORDER BY market_type, coffee_type, product_form, report_rank
         """)
-        market_prices = cursor.fetchall()
+        recent_rows = cursor.fetchall()
+        latest_by_product = {}
+        previous_by_product = {}
+        for row in recent_rows:
+            key = (row["market_type"], row["coffee_type"], row["product_form"])
+            if key not in latest_by_product:
+                latest_by_product[key] = row
+            else:
+                previous_by_product[key] = row
+
+        market_prices = []
+        for key, current in latest_by_product.items():
+            previous = previous_by_product.get(key)
+            current["change_low_per_kg"] = (
+                current["price_low"] - previous["price_low"] if previous else None
+            )
+            current["change_high_per_kg"] = (
+                current["price_high"] - previous["price_high"] if previous else None
+            )
+            market_prices.append(current)
         local_market_prices = [
             row for row in market_prices if row["market_type"] == "KARNATAKA_RAW"
         ]
@@ -62,4 +83,6 @@ def health():
         return jsonify(status="error", database="disconnected", detail=str(exc)), 500
 
 if __name__ == "__main__":
-    app.run(debug=True)
+       app.run(host="0.0.0.0", port=5000, debug=True)
+
+    

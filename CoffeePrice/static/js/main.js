@@ -151,6 +151,56 @@ function updateDisplayedPrices() {
     node.textContent = low === high ? low : `${low} – ${high}`;
   });
 
+  document.querySelectorAll("[data-price-movement]").forEach((node) => {
+    const rawLow = node.dataset.changeLowPerKg;
+    const rawHigh = node.dataset.changeHighPerKg;
+    if (rawLow === "" || rawHigh === "") {
+      node.textContent = "—";
+      node.title = kannada ? "ಹಿಂದಿನ ವರದಿಯ ಹೋಲಿಕೆ ಲಭ್ಯವಿಲ್ಲ." : "No previous report comparison available.";
+      node.setAttribute("aria-label", node.title);
+      node.classList.remove("up", "down", "steady");
+      node.classList.add("steady");
+      const price = node.closest(".product-price-row")?.querySelector(".price-range");
+      if (price) {
+        price.classList.remove("up", "down", "steady");
+        price.classList.add("steady");
+      }
+      return;
+    }
+
+    const lowChange = Number(rawLow) * multiplier;
+    const highChange = Number(rawHigh) * multiplier;
+    const formatChange = amount => `${amount > 0 ? "+" : amount < 0 ? "−" : ""}₹${Math.abs(amount).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const unitSuffix = kannada
+      ? (multiplier === 1 ? "ಪ್ರತಿ ಕೆಜಿಗೆ" : "ಪ್ರತಿ 50 ಕೆಜಿ ಚೀಲಕ್ಕೆ")
+      : `per ${unitLabel}`;
+
+    if (lowChange === highChange) {
+      node.textContent = formatChange(lowChange);
+    } else if (lowChange === 0) {
+      node.textContent = formatChange(highChange);
+    } else if (highChange === 0) {
+      node.textContent = formatChange(lowChange);
+    } else {
+      node.textContent = `L ${formatChange(lowChange)} · H ${formatChange(highChange)}`;
+    }
+
+    node.classList.remove("up", "down", "steady");
+    const averageChange = (lowChange + highChange) / 2;
+    const movementClass = averageChange > 0 ? "up" : averageChange < 0 ? "down" : "steady";
+    node.classList.add(movementClass);
+    const price = node.closest(".product-price-row")?.querySelector(".price-range");
+    if (price) {
+      price.classList.remove("up", "down", "steady");
+      price.classList.add(movementClass);
+    }
+    const details = kannada
+      ? `ಕನಿಷ್ಠ ಮಿತಿ ${formatChange(lowChange)}; ಗರಿಷ್ಠ ಮಿತಿ ${formatChange(highChange)} — ${unitSuffix}.`
+      : `Lower limit ${formatChange(lowChange)}; upper limit ${formatChange(highChange)} ${unitSuffix}.`;
+    node.title = details;
+    node.setAttribute("aria-label", details);
+  });
+
   document.querySelectorAll("[data-price-unit-label]").forEach((node) => {
     const isRange = node.dataset.priceUnitLabel === "range";
     const label = kannada

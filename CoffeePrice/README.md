@@ -27,13 +27,14 @@ CoffeePrice is a VTU mini-project starter for a coffee market dashboard aimed at
 - Coffee Board Karnataka raw coffee ranges for Arabica/Robusta Parchment/Cherry
 - Separate Coffee Board ICO Arabica and Robusta international indicator cards
 - Market ranges and history can switch between INR per kg and INR per 50 kg bag; market records are stored per kg
+- Karnataka price cards show lower- and upper-range movement versus the previous Coffee Board report, using the selected unit
 - Coffee value calculator for whole 50 kg bags
 - 7-day / 30-day chart views automatically show Karnataka raw coffee prices from SQL
 - 5-year and MAX chart views automatically show the monthly international historical CSV, labeled separately from Karnataka mandi prices
 - Coffee Board monthly snapshot CSV for longer Karnataka raw range and ICO charts
 - 5-year and MAX history charts for the supplied monthly Arabica and Robusta CSV records
 - Basic rule-based trend message based on recorded history
-- Starter Kannada toggle for the dashboard intro
+- Kannada toggle for dashboard labels, calculator, price units, and chart messages
 - Public, no-account Flask + MySQL dashboard and price history API
 - Coffee Board daily PDF download and table extraction
 
@@ -66,7 +67,7 @@ From the `CoffeePrice` folder, run:
 python scripts/import_coffee_board_pdf.py
 ```
 
-The script opens the Coffee Board Market Info page, reads the report publication date, submits its daily-report form, downloads the PDF, and extracts the Karnataka raw-price ranges and ICO INR/kg indicators into the separate `coffee_market_prices` table. The app displays and charts each observation on the PDF publication date; the PDF's underlying price date is retained separately. Karnataka ranges are converted from INR per 50 kg bag to INR/kg by dividing both endpoints by 50; ICO values are already in INR/kg in the report. The unit selector converts displayed values between per kg and per bag. Re-running the script refreshes the same report date instead of duplicating it.
+The script opens the Coffee Board Market Info page, reads the report publication date, submits its daily-report form, downloads the PDF, saves a copy under `data/coffee_board_pdfs/YYYY/MM/`, and extracts the Karnataka raw-price ranges and ICO INR/kg indicators into the separate `coffee_market_prices` table. The app displays and charts each observation on the PDF publication date; the PDF's underlying price date is retained separately. Karnataka ranges are converted from INR per 50 kg bag to INR/kg by dividing both endpoints by 50; ICO values are already in INR/kg in the report. The unit selector converts displayed values between per kg and per bag. Re-running the script refreshes the same report date instead of duplicating it.
 
 To backfill available archived reports for the last 30 calendar days, run:
 
@@ -74,7 +75,13 @@ To backfill available archived reports for the last 30 calendar days, run:
 python scripts/backfill_coffee_board_archive.py
 ```
 
-This scans the Coffee Board's month/date archive, imports the reports it has published in that window, and skips dates without a report. Use `--days 60` to request a different recent window, up to 90 days. The importers also rebuild `data/history/coffee_board_monthly.csv` from the first available report in each month and category. The CSV uses the month's first day as the chart date and retains both the report date and underlying price date. It is kept separate from the supplied Arabica/Robusta CSVs so unlike price series are not mixed. The daily importer updates SQL and refreshes the monthly CSV after each new report.
+This scans the Coffee Board's month/date archive, imports and saves the reports it has published in that window, and skips dates without a report. Use `--days 60` for another recent window, up to 90 days. To backfill a longer range, the importer processes one calendar month at a time, commits each month to MySQL, saves downloaded PDFs in `data/coffee_board_pdfs/YYYY/MM/`, and can be rerun safely. For example, this requests a five-year window ending today:
+
+```powershell
+python scripts/backfill_coffee_board_archive.py --start-date 2021-12-09 --end-date 2026-12-09
+```
+
+The archive may not contain every month or every calendar day; the script reports unavailable dates/months and imports the reports it can parse. The process rebuilds two CSVs: `data/history/coffee_board_monthly.csv` keeps the first available report in each month as a dated snapshot, while `data/history/coffee_board_monthly_training.csv` averages the available daily Karnataka low/high ranges and their midpoint for each month and product form. Use the training CSV for a local monthly forecast; it is separate from the international Arabica/Robusta history CSVs. The daily importer refreshes these CSVs after each new report.
 
 ### Schedule the daily import on Windows
 

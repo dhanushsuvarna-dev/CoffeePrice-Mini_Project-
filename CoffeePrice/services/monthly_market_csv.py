@@ -10,6 +10,7 @@ from database import get_db_connection
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 OUTPUT_PATH = PROJECT_ROOT / "data" / "history" / "coffee_board_monthly.csv"
+TRAINING_OUTPUT_PATH = PROJECT_ROOT / "data" / "history" / "coffee_board_monthly_training.csv"
 CSV_FIELDS = (
     "month_start",
     "report_date",
@@ -74,4 +75,71 @@ def rebuild_monthly_market_csv():
                 "source": row["source"],
             })
     os.replace(temp_path, OUTPUT_PATH)
+    return len(observations)
+
+
+def rebuild_monthly_local_training_csv():
+    """Write one monthly average row per Karnataka coffee product/form.
+
+    The average range midpoint is the mean of each available report's
+    (low + high) / 2, in INR/kg. Missing report dates are not imputed.
+    """
+    connection = get_db_connection()
+    cursor = connection.cursor(dictionary=True)
+    try:
+        cursor.execute("""
+            SELECT market_type, coffee_type, product_form,
+                   YEAR(report_date) AS report_year,
+                   MONTH(report_date) AS report_month,
+                   COUNT(*) AS report_count,
+                   MIN(report_date) AS first_report_date,
+                   MAX(report_date) AS last_report_date,
+                   AVG(price_low) AS avg_low_inr_per_kg,
+                   AVG(price_high) AS avg_high_inr_per_kg,
+                   AVG((price_low + price_high) / 2) AS avg_midpoint_inr_per_kg,
+                   MIN(source) AS source
+            FROM coffee_market_prices
+            WHERE market_type = 'KARNATAKA_RAW'
+            GROUP BY market_type, coffee_type, product_form,
+                     YEAR(report_date), MONTH(report_date)
+            ORDER BY report_year, report_month, coffee_type, product_form
+        """)
+        observations = cursor.fetchall()
+    finally:
+        cursor.close()
+        connection.close()
+
+    TRAINING_OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    temp_path = TRAINING_OUTPUT_PATH.with_suffix(".csv.tmp")
+    fields = (
+        "month_start",
+        "market_type",
+        "coffee_type",
+        "product_form",
+        "report_count",
+        "first_report_date",
+        "last_report_date",
+        "avg_low_inr_per_kg",
+        "avg_high_inr_per_kg",
+        "avg_midpoint_inr_per_kg",
+        "source",
+    )
+    with temp_path.open("w", encoding="utf-8", newline="") as csv_file:
+        writer = csv.DictWriter(csv_file, fieldnames=fields)
+        writer.writeheader()
+        for row in observations:
+            writer.writerow({
+                "month_start": date(row["report_year"], row["report_month"], 1).isoformat(),
+                "market_type": row["market_type"],
+                "coffee_type": row["coffee_type"],
+                "product_form": row["product_form"],
+                "report_count": row["report_count"],
+                "first_report_date": row["first_report_date"].isoformat(),
+                "last_report_date": row["last_report_date"].isoformat(),
+                "avg_low_inr_per_kg": f"{row['avg_low_inr_per_kg']:.2f}",
+                "avg_high_inr_per_kg": f"{row['avg_high_inr_per_kg']:.2f}",
+                "avg_midpoint_inr_per_kg": f"{row['avg_midpoint_inr_per_kg']:.2f}",
+                "source": row["source"],
+            })
+    os.replace(temp_path, TRAINING_OUTPUT_PATH)
     return len(observations)

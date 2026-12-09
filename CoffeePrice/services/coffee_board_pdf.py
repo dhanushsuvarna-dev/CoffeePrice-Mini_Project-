@@ -5,6 +5,7 @@ from decimal import Decimal, ROUND_HALF_UP
 from html import unescape
 from html.parser import HTMLParser
 from io import BytesIO
+from pathlib import Path
 import re
 import time
 
@@ -16,6 +17,8 @@ MARKET_INFO_URL = "https://coffeeboard.gov.in/Market_Info.aspx"
 ARCHIVES_URL = "https://coffeeboard.gov.in/Market_Info_Archives.aspx"
 SOURCE_LOCAL = "Coffee Board Daily Market Report - Karnataka raw coffee"
 SOURCE_ICO = "Coffee Board Daily Market Report - ICO indicator"
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+PDF_ARCHIVE_DIR = PROJECT_ROOT / "data" / "coffee_board_pdfs"
 RAW_FORMS = (
     ("Arabica", "Parchment", "Arabica Parchment"),
     ("Arabica", "Cherry", "Arabica Cherry"),
@@ -145,8 +148,28 @@ def _months_in_range(start_date, end_date):
             current = date(current.year, current.month + 1, 1)
 
 
-def fetch_archived_market_prices(start_date, end_date):
-    """Fetch available archived reports and parse those within an inclusive date range."""
+def _archive_pdf_path(report_date, archive_dir=PDF_ARCHIVE_DIR):
+    return Path(archive_dir) / f"{report_date.year:04d}" / f"{report_date.month:02d}" / f"{report_date.isoformat()}.pdf"
+
+
+def save_report_pdf(pdf_bytes, report_date, archive_dir=PDF_ARCHIVE_DIR):
+    """Save a verified report PDF under YYYY/MM/YYYY-MM-DD.pdf atomically."""
+    if not pdf_bytes.startswith(b"%PDF-"):
+        raise ValueError("Coffee Board did not return a PDF.")
+    path = _archive_pdf_path(report_date, archive_dir)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp_path = path.with_name(path.name + ".tmp")
+    temp_path.write_bytes(pdf_bytes)
+    temp_path.replace(path)
+    return path
+
+
+def fetch_archived_market_prices(start_date, end_date, pdf_archive_dir=PDF_ARCHIVE_DIR):
+    """Fetch and parse archived reports in an inclusive date range.
+
+    Existing PDFs in pdf_archive_dir are reused, making month-by-month
+    backfills resumable without downloading the same report again.
+    """
     if start_date > end_date:
         raise ValueError("The archive start date must be on or before its end date.")
 
@@ -188,15 +211,28 @@ def fetch_archived_market_prices(start_date, end_date):
 
         for report_date, target in daily_links:
             try:
-                pdf_response = _postback(session, month_response, target)
-                pdf_response.raise_for_status()
-                if not pdf_response.content.startswith(b"%PDF-"):
-                    raise ValueError("archive entry did not return a PDF")
-                observations.extend(extract_market_prices(pdf_response.content, report_date))
+                pdf_path = _archive_pdf_path(report_date, pdf_archive_dir) if pdf_archive_dir else None
+                downloaded = False
+                if pdf_path and pdf_path.is_file():
+                    pdf_bytes = pdf_path.read_bytes()
+                    if not pdf_bytes.startswith(b"%PDF-"):
+                        raise ValueError(f"saved archive file is not a PDF: {pdf_path}")
+                else:
+                    pdf_response = _postback(session, month_response, target)
+                    pdf_response.raise_for_status()
+                    pdf_bytes = pdf_response.content
+                    if not pdf_bytes.startswith(b"%PDF-"):
+                        raise ValueError("archive entry did not return a PDF")
+                    if pdf_archive_dir:
+                        save_report_pdf(pdf_bytes, report_date, pdf_archive_dir)
+                    downloaded = True
+
+                observations.extend(extract_market_prices(pdf_bytes, report_date))
                 imported_report_dates.append(report_date)
             except Exception as exc:
                 issues.append(f"{report_date}: {exc}")
-            time.sleep(0.25)
+            if downloaded:
+                time.sleep(0.25)
 
     return observations, sorted(set(imported_report_dates)), issues
 
@@ -359,4 +395,5 @@ def extract_market_prices(pdf_bytes, report_date=None):
 def fetch_market_prices():
     """Download today's report and parse local and ICO coffee prices."""
     pdf_bytes, report_date = download_report_pdf_with_date()
+    save_report_pdf(pdf_bytes, report_date)
     return extract_market_prices(pdf_bytes, report_date)

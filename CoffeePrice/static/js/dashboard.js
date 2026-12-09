@@ -9,6 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const unitSelect = document.getElementById("price-unit");
   const message = document.getElementById("chart-message");
   let chart;
+  let chartInitialized = false;
 
   const isKannada = () => document.documentElement.lang === "kn";
   const coffeeName = type => isKannada()
@@ -34,42 +35,62 @@ document.addEventListener("DOMContentLoaded", () => {
     sourceLabel.textContent = isKannada()
       ? (longRange ? "ಅಂತರರಾಷ್ಟ್ರೀಯ ಐತಿಹಾಸಿಕ ಬೆಲೆಗಳು (CSV)" : "ಕರ್ನಾಟಕದ ಕಚ್ಚಾ ಬೆಲೆಗಳು (ಕಾಫಿ ಮಂಡಳಿ)")
       : (longRange ? "International historical prices (CSV)" : "Karnataka raw prices (Coffee Board)");
+    message.textContent = isKannada() ? "ಬೆಲೆ ಚಾರ್ಟ್ ಲೋಡ್ ಆಗುತ್ತಿದೆ…" : "Loading price chart…";
     try {
+      if (typeof window.Chart !== "function") {
+        throw new Error(isKannada()
+          ? "ಚಾರ್ಟ್ ಲೈಬ್ರರಿ ಲೋಡ್ ಆಗಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ ಪುಟವನ್ನು ಮರುಲೋಡ್ ಮಾಡಿ."
+          : "The chart library did not load. Check your internet connection and reload the page.");
+      }
       const endpoint = longRange
         ? `/api/prices?type=${encodeURIComponent(type)}&days=${days}`
         : `/api/market-prices?market=${encodeURIComponent(source)}&type=${encodeURIComponent(type)}&form=${encodeURIComponent(productForm)}&days=${days}`;
-      const response = await fetch(endpoint);
-      if (!response.ok) throw new Error(isKannada() ? "ಬೆಲೆ ಇತಿಹಾಸವನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ." : "Unable to load price history.");
-      const rows = await response.json();
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 15000);
+      let response;
+      try {
+        response = await fetch(endpoint, { signal: controller.signal });
+      } catch (error) {
+        if (controller.signal.aborted) {
+          throw new Error(isKannada()
+            ? "ಬೆಲೆ ಸರ್ವರ್ 15 ಸೆಕೆಂಡುಗಳಲ್ಲಿ ಉತ್ತರಿಸಲಿಲ್ಲ. ಸರ್ವರ್ ಮತ್ತು MySQL ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ."
+            : "The price server did not respond within 15 seconds. Check that Flask and MySQL are running.");
+        }
+        throw error;
+      } finally {
+        clearTimeout(timeout);
+      }
+      const payload = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw new Error(payload?.error || (isKannada()
+          ? `ಬೆಲೆ ಇತಿಹಾಸ ಲೋಡ್ ಆಗಲಿಲ್ಲ (HTTP ${response.status}).`
+          : `Unable to load price history (HTTP ${response.status}).`));
+      }
+      if (!Array.isArray(payload)) {
+        throw new Error(isKannada() ? "ಬೆಲೆ ಇತಿಹಾಸದ ಉತ್ತರ ಸರಿಯಾದ ರೂಪದಲ್ಲಿಲ್ಲ." : "The price history response is not a list.");
+      }
+      const rows = payload;
       if (chart) chart.destroy();
       let datasets;
       if (!longRange) {
-        datasets = [
-          {
-            label: isKannada() ? `${typeText} ${formText} ಕನಿಷ್ಠ` : `${typeText} ${formText} low`,
-            data: rows.map(row => row.low * multiplier),
-            borderColor: "#b44840",
-            backgroundColor: "rgba(180,72,64,.12)",
-            pointBackgroundColor: "#b44840",
-            pointRadius: 4,
-            pointHoverRadius: 8,
-            pointHitRadius: 14,
-            borderWidth: 2.5,
-            tension: .25
+        datasets = [{
+          label: isKannada() ? "ಸರಾಸರಿ ಬೆಲೆ" : "Average price",
+          data: rows.map(row => ((Number(row.low) + Number(row.high)) / 2) * multiplier),
+          borderColor: "#4d704b",
+          backgroundColor: "rgba(77,112,75,.18)",
+          pointBackgroundColor: "#4d704b",
+          pointBorderColor: "#fff",
+          pointBorderWidth: 2,
+          pointRadius: 0,
+          pointHoverRadius: 0,
+          pointHitRadius: 14,
+          borderWidth: 3,
+          tension: 0,
+          segment: {
+            borderColor: context => context.p1.parsed.y < context.p0.parsed.y ? "#b44840" : "#4d704b"
           },
-          {
-            label: isKannada() ? `${typeText} ${formText} ಗರಿಷ್ಠ` : `${typeText} ${formText} high`,
-            data: rows.map(row => row.high * multiplier),
-            borderColor: "#4d704b",
-            backgroundColor: "rgba(77,112,75,.08)",
-            pointBackgroundColor: "#4d704b",
-            pointRadius: 4,
-            pointHoverRadius: 8,
-            pointHitRadius: 14,
-            borderWidth: 2.5,
-            tension: .25
-          }
-        ];
+          fill: true
+        }];
       } else {
         const label = isKannada()
           ? `${typeText} ಅಂತರರಾಷ್ಟ್ರೀಯ ಐತಿಹಾಸಿಕ ಬೆಲೆ · ${unitLabel}ಗೆ`
@@ -82,11 +103,14 @@ document.addEventListener("DOMContentLoaded", () => {
           pointBackgroundColor: "#4d704b",
           pointBorderColor: "#fff",
           pointBorderWidth: 2,
-          pointRadius: 4,
-          pointHoverRadius: 8,
+          pointRadius: 0,
+          pointHoverRadius: 0,
           pointHitRadius: 14,
           borderWidth: 3,
-          tension: .35,
+          tension: 0,
+          segment: {
+            borderColor: context => context.p1.parsed.y < context.p0.parsed.y ? "#b44840" : "#4d704b"
+          },
           fill: true
         }];
       }
@@ -100,7 +124,7 @@ document.addEventListener("DOMContentLoaded", () => {
           font: { family: isKannada() ? "'Noto Serif Kannada', serif" : "'Poppins', sans-serif" },
           responsive: true,
           maintainAspectRatio: false,
-          interaction: { mode: "nearest", intersect: false },
+          interaction: { mode: "index", intersect: false },
           plugins: {
             legend: { display: true },
             tooltip: {
@@ -114,24 +138,20 @@ document.addEventListener("DOMContentLoaded", () => {
                   return new Intl.DateTimeFormat(isKannada() ? "kn-IN" : "en-IN", options).format(date);
                 },
                 label(context) {
+                  if (!longRange) {
+                    const row = rows[context.dataIndex];
+                    const low = (row.low * multiplier).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                    const high = (row.high * multiplier).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                    const average = (((Number(row.low) + Number(row.high)) / 2) * multiplier).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                    return isKannada()
+                      ? `ಸರಾಸರಿ ₹${average}  ·  ಕನಿಷ್ಠ ₹${low}  ·  ಗರಿಷ್ಠ ₹${high}`
+                      : `Average ₹${average}  ·  Low ₹${low}  ·  High ₹${high}`;
+                  }
                   const value = Number(context.parsed.y).toLocaleString("en-IN", {
                     minimumFractionDigits: 2,
                     maximumFractionDigits: 2
                   });
                   return `${context.dataset.label}: ₹${value}`;
-                },
-                afterBody(items) {
-                  if (!items.length) return "";
-                  const row = rows[items[0].dataIndex];
-                  const details = [];
-                  if (source === "KARNATAKA_RAW") {
-                    const low = (row.low * multiplier).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-                    const high = (row.high * multiplier).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-                    details.push(isKannada()
-                      ? `ವರದಿಯ ಬೆಲೆ ವ್ಯಾಪ್ತಿ: ₹${low} – ₹${high}`
-                      : `Reported range: ₹${low} – ₹${high}`);
-                  }
-                  return details;
                 }
               }
             }
@@ -157,20 +177,28 @@ document.addEventListener("DOMContentLoaded", () => {
       });
       if (isKannada()) {
         message.textContent = rows.length
-          ? `${rows.length} ${longRange ? "ಮಾಸಿಕ ಅಂತರರಾಷ್ಟ್ರೀಯ CSV" : "ದೈನಂದಿನ ಕರ್ನಾಟಕ ಕಚ್ಚಾ SQL"} ಬೆಲೆ ದಾಖಲೆಗಳನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ.`
+          ? (days === "7"
+            ? `ಲಭ್ಯವಿರುವ ಇತ್ತೀಚಿನ ${rows.length} ಕರ್ನಾಟಕ ಕಾಫಿ ಮಂಡಳಿ ವರದಿಗಳನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ.`
+            : `${rows.length} ${longRange ? "ಮಾಸಿಕ ಅಂತರರಾಷ್ಟ್ರೀಯ CSV" : "ದೈನಂದಿನ ಕರ್ನಾಟಕ ಕಚ್ಚಾ SQL"} ಬೆಲೆ ದಾಖಲೆಗಳನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ.`)
           : longRange
             ? "ಈ ಅವಧಿಗೆ ಅಂತರರಾಷ್ಟ್ರೀಯ ಐತಿಹಾಸಿಕ CSV ದಾಖಲೆಗಳು ಲಭ್ಯವಿಲ್ಲ."
             : "ಈ ಅವಧಿಗೆ ಕರ್ನಾಟಕದ ಕಚ್ಚಾ ಕಾಫಿ ಮಂಡಳಿ ಬೆಲೆ ದಾಖಲೆಗಳು ಲಭ್ಯವಿಲ್ಲ.";
       } else {
         message.textContent = rows.length
-          ? `Showing ${rows.length} ${longRange ? "monthly international CSV" : "daily Karnataka raw SQL"} price point(s).`
+          ? (days === "7"
+            ? `Showing the latest ${rows.length} available Karnataka Coffee Board report(s).`
+            : `Showing ${rows.length} ${longRange ? "monthly international CSV" : "daily Karnataka raw SQL"} price point(s).`)
           : longRange
             ? "No international historical CSV records are available for this period yet."
             : "No Karnataka raw Coffee Board price records are available for this period yet.";
       }
       updateSellSuggestion(rows, longRange, source);
     } catch (error) {
-      message.textContent = isKannada() ? "ಬೆಲೆ ಇತಿಹಾಸವನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ." : error.message;
+      if (chart) {
+        chart.destroy();
+        chart = null;
+      }
+      message.textContent = error.message || (isKannada() ? "ಬೆಲೆ ಇತಿಹಾಸವನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ." : "Unable to load price history.");
     }
   }
 
@@ -227,8 +255,9 @@ document.addEventListener("DOMContentLoaded", () => {
   unitSelect.addEventListener("change", refreshChart);
   document.addEventListener("coffeeprice:languagechange", () => {
     updateSourceControls();
-    refreshChart();
+    if (chartInitialized) refreshChart();
   });
   updateSourceControls();
+  chartInitialized = true;
   refreshChart();
 });

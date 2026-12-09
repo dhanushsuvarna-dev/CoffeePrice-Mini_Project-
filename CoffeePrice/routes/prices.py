@@ -132,8 +132,13 @@ def market_price_history():
         days = min(max(int(period), 1), 3650)
     except ValueError:
         return jsonify(error="Days must be a number, '5y', or 'all'."), 400
-    date_filter = "AND report_date >= DATE_SUB(CURDATE(), INTERVAL %s DAY)"
-    params.append(days - 1)
+    if days == 7:
+        date_filter = ""
+        order_limit = "ORDER BY report_date DESC LIMIT 7"
+    else:
+        date_filter = "AND report_date >= DATE_SUB(CURDATE(), INTERVAL %s DAY)"
+        params.append(days - 1)
+        order_limit = "ORDER BY report_date"
 
     connection = get_db_connection()
     cursor = connection.cursor(dictionary=True)
@@ -143,10 +148,12 @@ def market_price_history():
                 FROM coffee_market_prices
                 WHERE market_type=%s AND coffee_type=%s AND product_form=%s
                 {date_filter}
-                ORDER BY report_date""",
+                {order_limit}""",
             tuple(params),
         )
         rows = cursor.fetchall()
+        if days == 7:
+            rows.reverse()
     finally:
         cursor.close()
         connection.close()

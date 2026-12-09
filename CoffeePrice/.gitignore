@@ -6,3 +6,4 @@ __pycache__/
 instance/
 .pytest_cache/
 logs/
+data/coffee_board_pdfs/

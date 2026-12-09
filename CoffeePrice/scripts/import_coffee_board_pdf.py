@@ -8,7 +8,10 @@ sys.path.insert(0, str(PROJECT_ROOT))
 
 from database import get_db_connection  # noqa: E402
 from services.coffee_board_pdf import fetch_market_prices  # noqa: E402
-from services.monthly_market_csv import rebuild_monthly_market_csv  # noqa: E402
+from services.monthly_market_csv import (  # noqa: E402
+    rebuild_monthly_local_training_csv,
+    rebuild_monthly_market_csv,
+)
 
 
 def import_market_prices():
@@ -51,6 +54,8 @@ def import_market_prices():
     print(f"Imported or refreshed {len(observations)} Coffee Board price records.")
     snapshots = rebuild_monthly_market_csv()
     print(f"Monthly CSV refreshed: {snapshots} category/month snapshots.")
+    training_rows = rebuild_monthly_local_training_csv()
+    print(f"Monthly local training CSV refreshed: {training_rows} category/month rows.")
 
 
 if __name__ == "__main__":
