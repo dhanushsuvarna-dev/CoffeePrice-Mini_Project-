@@ -27,14 +27,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const days = daysSelect.value;
     const multiplier = Number(unitSelect.value);
     const unitLabel = unitName(multiplier);
-    const longRange = days === "5y" || days === "all";
-    const source = longRange ? "international" : "KARNATAKA_RAW";
+    const international = days === "all";
+    const longRange = international;
     const productForm = formSelect.value;
     const typeText = coffeeName(type);
     const formText = formName(productForm);
     sourceLabel.textContent = isKannada()
-      ? (longRange ? "ಅಂತರರಾಷ್ಟ್ರೀಯ ಐತಿಹಾಸಿಕ ಬೆಲೆಗಳು (CSV)" : "ಕರ್ನಾಟಕದ ಕಚ್ಚಾ ಬೆಲೆಗಳು (ಕಾಫಿ ಮಂಡಳಿ)")
-      : (longRange ? "International historical prices (CSV)" : "Karnataka raw prices (Coffee Board)");
+      ? (international ? "ಅಂತರರಾಷ್ಟ್ರೀಯ ಮಾಸಿಕ ಇತಿಹಾಸ (CSV)" : "ಕರ್ನಾಟಕದ ಕಾಫಿ ಮಂಡಳಿ ದೈನಂದಿನ ವರದಿಗಳು")
+      : (international ? "International monthly history (CSV)" : "Karnataka daily Coffee Board reports");
     message.textContent = isKannada() ? "ಬೆಲೆ ಚಾರ್ಟ್ ಲೋಡ್ ಆಗುತ್ತಿದೆ…" : "Loading price chart…";
     try {
       if (typeof window.Chart !== "function") {
@@ -42,9 +42,9 @@ document.addEventListener("DOMContentLoaded", () => {
           ? "ಚಾರ್ಟ್ ಲೈಬ್ರರಿ ಲೋಡ್ ಆಗಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ ಪುಟವನ್ನು ಮರುಲೋಡ್ ಮಾಡಿ."
           : "The chart library did not load. Check your internet connection and reload the page.");
       }
-      const endpoint = longRange
+      const endpoint = international
         ? `/api/prices?type=${encodeURIComponent(type)}&days=${days}`
-        : `/api/market-prices?market=${encodeURIComponent(source)}&type=${encodeURIComponent(type)}&form=${encodeURIComponent(productForm)}&days=${days}`;
+        : `/api/market-prices?market=KARNATAKA_RAW&type=${encodeURIComponent(type)}&form=${encodeURIComponent(productForm)}&days=${days}`;
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 15000);
       let response;
@@ -72,7 +72,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const rows = payload;
       if (chart) chart.destroy();
       let datasets;
-      if (!longRange) {
+      if (!international) {
         datasets = [{
           label: isKannada() ? "ಸರಾಸರಿ ಬೆಲೆ" : "Average price",
           data: rows.map(row => ((Number(row.low) + Number(row.high)) / 2) * multiplier),
@@ -87,7 +87,9 @@ document.addEventListener("DOMContentLoaded", () => {
           borderWidth: 3,
           tension: 0,
           segment: {
-            borderColor: context => context.p1.parsed.y < context.p0.parsed.y ? "#b44840" : "#4d704b"
+            borderColor: context => context.p1.parsed.y < context.p0.parsed.y
+              ? "#b44840"
+              : context.p1.parsed.y > context.p0.parsed.y ? "#287a38" : "#151515"
           },
           fill: true
         }];
@@ -109,7 +111,9 @@ document.addEventListener("DOMContentLoaded", () => {
           borderWidth: 3,
           tension: 0,
           segment: {
-            borderColor: context => context.p1.parsed.y < context.p0.parsed.y ? "#b44840" : "#4d704b"
+            borderColor: context => context.p1.parsed.y < context.p0.parsed.y
+              ? "#b44840"
+              : context.p1.parsed.y > context.p0.parsed.y ? "#287a38" : "#151515"
           },
           fill: true
         }];
@@ -121,7 +125,7 @@ document.addEventListener("DOMContentLoaded", () => {
           datasets
         },
         options: {
-          font: { family: isKannada() ? "'Noto Serif Kannada', serif" : "'Poppins', sans-serif" },
+          font: { family: isKannada() ? "'Noto Serif Kannada', serif" : "'Poppins', sans-serif", size: isKannada() ? 14 : 12 },
           responsive: true,
           maintainAspectRatio: false,
           interaction: { mode: "index", intersect: false },
@@ -132,13 +136,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 title(items) {
                   if (!items.length) return "";
                   const date = new Date(`${items[0].label}T00:00:00`);
-                  const options = longRange
+                  const options = international
                     ? { month: "long", year: "numeric" }
                     : { day: "2-digit", month: "short", year: "numeric" };
                   return new Intl.DateTimeFormat(isKannada() ? "kn-IN" : "en-IN", options).format(date);
                 },
                 label(context) {
-                  if (!longRange) {
+                  if (!international) {
                     const row = rows[context.dataIndex];
                     const low = (row.low * multiplier).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                     const high = (row.high * multiplier).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -164,7 +168,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 callback(value) {
                   const label = this.getLabelForValue(value);
                   const date = new Date(`${label}T00:00:00`);
-                  const options = longRange
+                  const options = international
                     ? { month: "short", year: "2-digit" }
                     : { day: "2-digit", month: "short" };
                   return new Intl.DateTimeFormat(isKannada() ? "kn-IN" : "en-IN", options).format(date);
@@ -179,20 +183,19 @@ document.addEventListener("DOMContentLoaded", () => {
         message.textContent = rows.length
           ? (days === "7"
             ? `ಲಭ್ಯವಿರುವ ಇತ್ತೀಚಿನ ${rows.length} ಕರ್ನಾಟಕ ಕಾಫಿ ಮಂಡಳಿ ವರದಿಗಳನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ.`
-            : `${rows.length} ${longRange ? "ಮಾಸಿಕ ಅಂತರರಾಷ್ಟ್ರೀಯ CSV" : "ದೈನಂದಿನ ಕರ್ನಾಟಕ ಕಚ್ಚಾ SQL"} ಬೆಲೆ ದಾಖಲೆಗಳನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ.`)
-          : longRange
+            : `${rows.length} ${international ? "ಮಾಸಿಕ ಅಂತರರಾಷ್ಟ್ರೀಯ CSV" : "ದೈನಂದಿನ ಕರ್ನಾಟಕ ಕಾಫಿ ಮಂಡಳಿ ವರದಿ"} ಬೆಲೆ ದಾಖಲೆಗಳನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ.`)
+          : international
             ? "ಈ ಅವಧಿಗೆ ಅಂತರರಾಷ್ಟ್ರೀಯ ಐತಿಹಾಸಿಕ CSV ದಾಖಲೆಗಳು ಲಭ್ಯವಿಲ್ಲ."
             : "ಈ ಅವಧಿಗೆ ಕರ್ನಾಟಕದ ಕಚ್ಚಾ ಕಾಫಿ ಮಂಡಳಿ ಬೆಲೆ ದಾಖಲೆಗಳು ಲಭ್ಯವಿಲ್ಲ.";
       } else {
         message.textContent = rows.length
           ? (days === "7"
             ? `Showing the latest ${rows.length} available Karnataka Coffee Board report(s).`
-            : `Showing ${rows.length} ${longRange ? "monthly international CSV" : "daily Karnataka raw SQL"} price point(s).`)
-          : longRange
+            : `Showing ${rows.length} ${international ? "monthly international CSV" : "daily Karnataka Coffee Board report"} price point(s).`)
+          : international
             ? "No international historical CSV records are available for this period yet."
             : "No Karnataka raw Coffee Board price records are available for this period yet.";
       }
-      updateSellSuggestion(rows, longRange, source);
     } catch (error) {
       if (chart) {
         chart.destroy();
@@ -202,48 +205,12 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  function updateSellSuggestion(rows, longRange, source) {
-    const target = document.getElementById("sell-suggestion");
-    if (!target) return;
-    if (longRange) {
-      target.textContent = isKannada()
-        ? "ಮೇಲೆ ದೀರ್ಘಾವಧಿಯ ಬೆಲೆ ಇತಿಹಾಸವಿದೆ. ಇತ್ತೀಚಿನ ಪ್ರವೃತ್ತಿಗಾಗಿ 7 ಅಥವಾ 30 ದಿನಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ."
-        : "Long-term history is shown above. Select 7 or 30 days for a recent trend signal.";
-      return;
-    }
-    if (rows.length < 3) {
-      target.textContent = isKannada()
-        ? "ಬೆಲೆ ಪ್ರವೃತ್ತಿ ಸೂಚನೆ ತೋರಿಸಲು ಕನಿಷ್ಠ 3 ದಿನಗಳ ದಾಖಲೆಗಳು ಬೇಕು."
-        : "At least 3 recorded days are needed before a trend signal can be shown.";
-      return;
-    }
-    const midpoint = row => source === "KARNATAKA_RAW"
-      ? (Number(row.low) + Number(row.high)) / 2
-      : Number(row.price);
-    const first = midpoint(rows[0]);
-    const last = midpoint(rows[rows.length - 1]);
-    const change = ((last - first) / first) * 100;
-    if (change >= 2) {
-      target.textContent = isKannada()
-        ? `ಆಯ್ಕೆ ಮಾಡಿದ ಅವಧಿಯಲ್ಲಿ ಬೆಲೆಗಳು ${change.toFixed(1)}% ಏರಿವೆ. ಸ್ಥಳೀಯ ಖರೀದಿದಾರರ ಇತ್ತೀಚಿನ ದರಗಳನ್ನೂ ಪರಿಶೀಲಿಸಿ.`
-        : `Recent prices have increased by ${change.toFixed(1)}% across the selected period. Consider checking current local buyer offers.`;
-    } else if (change <= -2) {
-      target.textContent = isKannada()
-        ? `ಆಯ್ಕೆ ಮಾಡಿದ ಅವಧಿಯಲ್ಲಿ ಬೆಲೆಗಳು ${Math.abs(change).toFixed(1)}% ಇಳಿದಿವೆ. ಸ್ಥಳೀಯ ದರಗಳನ್ನು ಹೋಲಿಸಿ ಮತ್ತು ಮುಂದಿನ ನವೀಕರಣಗಳನ್ನು ಗಮನಿಸಿ.`
-        : `Recent prices have decreased by ${Math.abs(change).toFixed(1)}% across the selected period. Compare local offers and monitor the next updates.`;
-    } else {
-      target.textContent = isKannada()
-        ? "ಆಯ್ಕೆ ಮಾಡಿದ ಅವಧಿಯಲ್ಲಿ ಬೆಲೆಗಳು ಬಹುತೇಕ ಸ್ಥಿರವಾಗಿವೆ. ನಿರ್ಧಾರಕ್ಕೂ ಮೊದಲು ಖರೀದಿದಾರರ ದರಗಳನ್ನು ಹೋಲಿಸಿ."
-        : "Prices have been relatively stable across the selected period. Compare buyer offers before deciding.";
-    }
-  }
-
   function updateSourceControls() {
-    const longRange = daysSelect.value === "5y" || daysSelect.value === "all";
-    formControl.hidden = longRange;
+    const international = daysSelect.value === "all";
+    formControl.hidden = international;
     sourceLabel.textContent = isKannada()
-      ? (longRange ? "ಅಂತರರಾಷ್ಟ್ರೀಯ ಐತಿಹಾಸಿಕ ಬೆಲೆಗಳು (CSV)" : "ಕರ್ನಾಟಕದ ಕಚ್ಚಾ ಬೆಲೆಗಳು (ಕಾಫಿ ಮಂಡಳಿ)")
-      : (longRange ? "International historical prices (CSV)" : "Karnataka raw prices (Coffee Board)");
+      ? (international ? "ಅಂತರರಾಷ್ಟ್ರೀಯ ಮಾಸಿಕ ಇತಿಹಾಸ (CSV)" : "ಕರ್ನಾಟಕದ ಕಾಫಿ ಮಂಡಳಿ ದೈನಂದಿನ ವರದಿಗಳು")
+      : (international ? "International monthly history (CSV)" : "Karnataka daily Coffee Board reports");
   }
 
   typeSelect.addEventListener("change", refreshChart);

@@ -259,27 +259,74 @@ def _tables_from_pdf(pdf_bytes):
 
 
 def _extract_local_ranges(tables):
-    wanted_headers = {label: index for index, (_, _, label) in enumerate(RAW_FORMS)}
+    aliases = {
+        (coffee_type, product_form): {
+            re.sub(r"[^a-z]", "", label.casefold()),
+            re.sub(r"[^a-z]", "", {
+                ("Arabica", "Parchment"): "Ar.Pmt",
+                ("Arabica", "Cherry"): "Ar.Chy",
+                ("Robusta", "Parchment"): "Rob.Pmt",
+                ("Robusta", "Cherry"): "Rob.Chy",
+            }[(coffee_type, product_form)].casefold()),
+        }
+        for coffee_type, product_form, label in RAW_FORMS
+    }
+    best_ranges = {}
     for table in tables:
         for row_index, row in enumerate(table):
-            headers = {_cell_text(cell).casefold(): index for index, cell in enumerate(row)}
-            if not all(label.casefold() in headers for label in wanted_headers):
+            columns = {}
+            for index, cell in enumerate(row):
+                normalized = re.sub(r"[^a-z]", "", _cell_text(cell).casefold())
+                for category, names in aliases.items():
+                    if normalized in names:
+                        columns[category] = index
+            if not columns:
                 continue
 
-            columns = {label: headers[label.casefold()] for label in wanted_headers}
             for values_row in table[row_index + 1:]:
-                if max(columns.values()) >= len(values_row):
-                    continue
                 ranges = {}
-                try:
-                    for coffee_type, product_form, label in RAW_FORMS:
+                for (coffee_type, product_form), column in columns.items():
+                    if column >= len(values_row):
+                        continue
+                    try:
                         ranges[(coffee_type, product_form)] = _parse_price_range(
-                            values_row[columns[label]]
+                            values_row[column]
                         )
-                except ValueError:
-                    continue
-                return ranges
-    raise ValueError("Could not find the four Karnataka raw coffee price ranges in the PDF.")
+                    except ValueError:
+                        # Keep sound categories if one source cell is invalid.
+                        continue
+                if len(ranges) > len(best_ranges):
+                    best_ranges = ranges
+    if best_ranges:
+        return best_ranges
+    raise ValueError("Could not find any valid Karnataka raw coffee price ranges in the PDF.")
+
+
+def _extract_local_ranges_from_text(text):
+    """Fallback for older reports whose raw-price table has abbreviated headers."""
+    section = re.search(
+        r"Raw\s+Coffee\s+Price\s*(?:\(Karnataka\))?.*?(?=Export\s+update|$)",
+        text,
+        re.IGNORECASE | re.DOTALL,
+    )
+    if not section:
+        raise ValueError("Could not find the Karnataka raw coffee price section in the PDF.")
+
+    matches = re.findall(
+        r"([\d,]+(?:\.\d+)?)\s*[-–]\s*([\d,]+(?:\.\d+)?)",
+        section.group(0),
+    )
+    ranges = {}
+    for (coffee_type, product_form, _), (low_text, high_text) in zip(RAW_FORMS, matches[:4]):
+        low = Decimal(low_text.replace(",", ""))
+        high = Decimal(high_text.replace(",", ""))
+        if low <= 0 or high < low:
+            # Leave a bad Coffee Board cell out; never guess a replacement.
+            continue
+        ranges[(coffee_type, product_form)] = (low, high)
+    if not ranges:
+        raise ValueError("Could not find any valid Karnataka raw coffee price ranges in the PDF.")
+    return ranges
 
 
 def _parse_price_range(value):
@@ -335,7 +382,8 @@ def _extract_ico_prices(tables, text):
             units = [_cell_text(cell).casefold().replace(" ", "") for cell in row]
             inr_columns = [
                 index for index, unit in enumerate(units)
-                if "₹" in unit and "/kg" in unit
+                if ("₹" in unit or "rs" in unit or "inr" in unit)
+                and "/kg" in unit
             ]
             if len(inr_columns) < 2:
                 continue
@@ -354,23 +402,36 @@ def _extract_ico_prices(tables, text):
     return _extract_ico_prices_from_text(text)
 
 
-def extract_market_prices(pdf_bytes, report_date=None):
-    """Return six INR/kg rows with quote dates and the PDF's publication date."""
+def extract_market_prices(pdf_bytes, report_date=None, include_ico=True):
+    """Extract local ranges and, optionally, international ICO indicator rows."""
     text, tables = _tables_from_pdf(pdf_bytes)
     local_date = _parse_report_date(
         text,
-        r"Raw\s+Coffee\s+Price\s*\(Karnataka\)\s+as\s+on\s+(\d{2}\.\d{2}\.\d{4})",
+        r"Raw\s+Coffee\s+Price\s*(?:\(Karnataka\))?\s+as\s+on\s+(\d{2}\.\d{2}\.\d{4})",
         "Karnataka raw coffee",
     )
-    ico_date = _parse_report_date(
-        text,
-        r"ICO\s+Group\s+Indicator\s+price\s+on\s+(\d{2}\.\d{2}\.\d{4})",
-        "ICO indicator",
-    )
 
-    local_ranges = _extract_local_ranges(tables)
-    ico_prices = _extract_ico_prices(tables, text)
-    report_date = report_date or max(local_date, ico_date)
+    try:
+        table_ranges = _extract_local_ranges(tables)
+    except ValueError:
+        table_ranges = {}
+    try:
+        text_ranges = _extract_local_ranges_from_text(text)
+    except ValueError:
+        text_ranges = {}
+    local_ranges = max((table_ranges, text_ranges), key=len)
+    if not local_ranges:
+        raise ValueError("Could not find any valid Karnataka raw coffee price ranges in the PDF.")
+    ico_date = None
+    ico_prices = {}
+    if include_ico:
+        ico_date = _parse_report_date(
+            text,
+            r"ICO\s+Group\s+Indicator\s+price\s+on\s+(\d{2}\.\d{2}\.\d{4})",
+            "ICO indicator",
+        )
+        ico_prices = _extract_ico_prices(tables, text)
+    report_date = report_date or max(value for value in (local_date, ico_date) if value)
     observations = []
     for (coffee_type, product_form), (low_per_bag, high_per_bag) in local_ranges.items():
         low_per_kg = (low_per_bag / Decimal("50")).quantize(

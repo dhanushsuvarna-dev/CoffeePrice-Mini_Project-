@@ -102,8 +102,13 @@ def main():
             total_reports += len(report_dates)
             total_rows += len(observations)
             print(f"{batch_start:%Y-%m}: refreshed {len(report_dates)} reports, {len(observations)} rows.")
+        elif issues:
+            print(f"{batch_start:%Y-%m}: no reports imported; see archive issues below.")
         else:
-            print(f"{batch_start:%Y-%m}: no reports imported.")
+            print(
+                f"{batch_start:%Y-%m}: no report was published in the requested "
+                "dates (weekends/holidays may have no report)."
+            )
 
         # Commit each month to SQL and rebuild outputs so an interrupted
         # multi-year run can safely resume without losing completed months.
@@ -120,7 +125,10 @@ def main():
         print(f"Archive entries not imported: {len(total_issues)}")
         for issue in total_issues:
             print(f"- {issue}")
-    print("Dates without a report are skipped; these can include weekends and holidays.")
+    print(
+        "Only dates listed as reports in the Coffee Board archive are processed. "
+        "Unlisted dates, including weekends and holidays, are normal and are skipped."
+    )
 
 
 def _month_batches(start_date, end_date):

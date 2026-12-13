@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Future Price | CoffeePrice{% endblock %}
+{% block content %}
+<section class="future-intro">
+  <p class="eyebrow" data-en="KARNATAKA PRICE OUTLOOK" data-kn="ಕರ್ನಾಟಕ ಬೆಲೆ ಮುನ್ಸೂಚನೆ">KARNATAKA PRICE OUTLOOK</p>
+  <h2 data-en="Future Price" data-kn="ಭವಿಷ್ಯ ಬೆಲೆ">Future Price</h2>
+  <p data-en="See the latest price, tomorrow’s estimate, the seven-day estimate, and a simple Sell or Hold suggestion." data-kn="ಇತ್ತೀಚಿನ ಬೆಲೆ, ನಾಳೆಯ ಅಂದಾಜು, ಏಳು ದಿನಗಳ ಅಂದಾಜು ಮತ್ತು ಮಾರಾಟ ಅಥವಾ ಕಾಯುವ ಸರಳ ಸಲಹೆಯನ್ನು ನೋಡಿ.">See the latest price, tomorrow’s estimate, the seven-day estimate, and a simple Sell or Hold suggestion.</p>
+  <div class="future-controls">
+    <label for="future-type"><span data-en="Coffee" data-kn="ಕಾಫಿ">Coffee</span>
+      <select id="future-type" aria-label="Coffee type" data-en-aria="Coffee type" data-kn-aria="ಕಾಫಿ ವಿಧ">
+        <option value="Arabica" data-en="Arabica" data-kn="ಅರೇಬಿಕಾ">Arabica</option>
+        <option value="Robusta" data-en="Robusta" data-kn="ರೊಬಸ್ಟಾ">Robusta</option>
+      </select>
+    </label>
+    <label for="future-form"><span data-en="Form" data-kn="ರೂಪ">Form</span>
+      <select id="future-form" aria-label="Coffee form" data-en-aria="Coffee form" data-kn-aria="ಕಾಫಿ ರೂಪ">
+        <option value="Parchment" data-en="Parchment" data-kn="ಪಾರ್ಚ್‌ಮೆಂಟ್">Parchment</option>
+        <option value="Cherry" data-en="Cherry" data-kn="ಚೆರಿ">Cherry</option>
+      </select>
+    </label>
+  </div>
+</section>
+
+<section class="future-summary" aria-live="polite">
+  <div>
+    <span data-en="Latest Coffee Board price" data-kn="ಕಾಫಿ ಮಂಡಳಿಯ ಇತ್ತೀಚಿನ ಬೆಲೆ">Latest Coffee Board price</span>
+    <strong id="future-current-price">—</strong>
+    <small id="future-latest-date" data-en="Report date: —" data-kn="ವರದಿ ದಿನಾಂಕ: —">Report date: —</small>
+  </div>
+  <div>
+    <span data-en="Estimated price tomorrow" data-kn="ನಾಳೆಯ ಅಂದಾಜು ಬೆಲೆ">Estimated price tomorrow</span>
+    <strong id="future-tomorrow-price">—</strong>
+    <small id="future-tomorrow-date">—</small>
+  </div>
+  <div>
+    <span data-en="Estimated price in 7 days" data-kn="7 ದಿನಗಳ ನಂತರದ ಅಂದಾಜು ಬೆಲೆ">Estimated price in 7 days</span>
+    <strong id="future-seven-day-price">—</strong>
+    <small id="future-seven-day-date">—</small>
+  </div>
+</section>
+
+<section id="future-recommendation" class="future-recommendation hold" aria-live="polite">
+  <strong id="future-recommendation-title" data-en="Suggestion: Hold" data-kn="ಸಲಹೆ: ಕಾಯಿರಿ">Suggestion: Hold</strong>
+  <p id="future-recommendation-text" data-en="No clear price fall beyond the model's usual error is predicted. Check actual buyer offers before deciding." data-kn="ಮಾದರಿಯ ಸಾಮಾನ್ಯ ದೋಷಕ್ಕಿಂತ ಹೆಚ್ಚಿನ ಬೆಲೆ ಇಳಿಕೆ ಕಾಣುತ್ತಿಲ್ಲ. ನಿರ್ಧಾರಕ್ಕೂ ಮೊದಲು ಖರೀದಿದಾರರ ನಿಜವಾದ ದರಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.">No clear price fall beyond the model's usual error is predicted. Check actual buyer offers before deciding.</p>
+  <small id="international-context" data-en="International prices are shown as context only; they do not determine this Karnataka suggestion." data-kn="ಅಂತರರಾಷ್ಟ್ರೀಯ ಬೆಲೆಗಳನ್ನು ಹಿನ್ನೆಲೆ ಮಾಹಿತಿಯಾಗಿ ಮಾತ್ರ ತೋರಿಸಲಾಗಿದೆ; ಅವು ಕರ್ನಾಟಕದ ಈ ಸಲಹೆಯನ್ನು ನಿರ್ಧರಿಸುವುದಿಲ್ಲ.">International prices are shown as context only; they do not determine this Karnataka suggestion.</small>
+</section>
+
+<aside id="future-disclaimer" class="future-disclaimer">
+  <strong data-en="Please note" data-kn="ಗಮನಿಸಿ">Please note</strong>
+  <p data-en="Hold/Sell labels are simple suggestions generated from historical price movement and past forecast error. They are not guaranteed to be accurate. Coffee Board reference prices can differ from your buyer’s offer; check the actual local offer before deciding." data-kn="ಕಾಯಿರಿ/ಮಾರಾಟ ಸೂಚನೆಗಳು ಹಿಂದಿನ ಬೆಲೆ ಚಲನೆ ಮತ್ತು ಮುನ್ಸೂಚನೆ ದೋಷದಿಂದ ಸೃಷ್ಟಿಸಿದ ಸರಳ ಸಲಹೆಗಳು ಮಾತ್ರ. ಅವು ಖಚಿತವಾಗಿ ಸರಿಯಾಗಿರುತ್ತವೆ ಎಂಬ ಭರವಸೆ ಇಲ್ಲ. ಕಾಫಿ ಮಂಡಳಿಯ ಉಲ್ಲೇಖ ಬೆಲೆಗಳು ಖರೀದಿದಾರರ ದರಕ್ಕಿಂತ ಭಿನ್ನವಾಗಿರಬಹುದು; ನಿರ್ಧಾರಕ್ಕೂ ಮೊದಲು ಸ್ಥಳೀಯ ನಿಜವಾದ ದರವನ್ನು ಪರಿಶೀಲಿಸಿ.">Hold/Sell labels are simple suggestions generated from historical price movement and past forecast error. They are not guaranteed to be accurate. Coffee Board reference prices can differ from your buyer’s offer; check the actual local offer before deciding.</p>
+  <small id="future-method-note"></small>
+</aside>
+
+<section class="future-panel">
+  <div class="trend-heading">
+    <div>
+      <h3 data-en="Predicted price movement" data-kn="ಅಂದಾಜು ಬೆಲೆ ಚಲನೆ">Predicted price movement</h3>
+      <p id="future-chart-message" data-en="Loading the latest report history…" data-kn="ಇತ್ತೀಚಿನ ವರದಿ ಇತಿಹಾಸ ಲೋಡ್ ಆಗುತ್ತಿದೆ…">Loading the latest report history…</p>
+    </div>
+  <div class="forecast-view-toggle" role="tablist" aria-label="Forecast view">
+      <button id="future-view-local" class="active" type="button" role="tab" aria-selected="true" data-en="Karnataka · next 7 days" data-kn="ಕರ್ನಾಟಕ · ಮುಂದಿನ 7 ದಿನಗಳು">Karnataka · next 7 days</button>
+      <button id="future-view-international" type="button" role="tab" aria-selected="false" data-en="International · monthly pattern" data-kn="ಅಂತರರಾಷ್ಟ್ರೀಯ · ಮಾಸಿಕ ಮಾದರಿ">International · monthly pattern</button>
+    </div>
+  </div>
+  <p id="shared-chart-caption" class="shared-chart-caption" data-en="Estimated Karnataka price per 50 kg bag. Solid green means the estimate rises; solid red means it falls." data-kn="50 ಕೆಜಿ ಚೀಲಕ್ಕೆ ಕರ್ನಾಟಕದ ಅಂದಾಜು ಬೆಲೆ. ಹಸಿರು ರೇಖೆ ಏರಿಕೆಯನ್ನು, ಕೆಂಪು ರೇಖೆ ಇಳಿಕೆಯನ್ನು ತೋರಿಸುತ್ತದೆ.">Estimated Karnataka price per 50 kg bag. Solid green means the estimate rises; solid red means it falls.</p>
+  <div class="chart-wrap future-chart-wrap"><canvas id="future-price-chart"></canvas></div>
+</section>
+
+<section class="future-table-section">
+  <h3 class="section-title" data-en="7-day price outlook" data-kn="7 ದಿನಗಳ ಬೆಲೆ ಮುನ್ಸೂಚನೆ">7-day price outlook</h3>
+  <div class="table-container">
+    <table class="future-table">
+      <thead>
+        <tr>
+          <th data-en="Date" data-kn="ದಿನಾಂಕ">Date</th>
+          <th data-en="Estimated price" data-kn="ಅಂದಾಜು ಬೆಲೆ">Estimated price</th>
+          <th data-en="Change from current" data-kn="ಪ್ರಸ್ತುತದಿಂದ ಬದಲಾವಣೆ">Change from current</th>
+          <th data-en="Suggestion" data-kn="ಸಲಹೆ">Suggestion</th>
+        </tr>
+      </thead>
+      <tbody id="future-price-rows">
+        <tr><td colspan="4" data-en="Loading forecast…" data-kn="ಮುನ್ಸೂಚನೆ ಲೋಡ್ ಆಗುತ್ತಿದೆ…">Loading forecast…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="future-panel international-outlook-panel" hidden>
+  <div class="trend-heading">
+    <div>
+      <h3 data-en="What international prices did in past months" data-kn="ಹಿಂದಿನ ತಿಂಗಳುಗಳಲ್ಲಿ ಅಂತರರಾಷ್ಟ್ರೀಯ ಬೆಲೆ ಹೇಗಿತ್ತು">What international prices did in past months</h3>
+      <p id="international-message" data-en="Loading the long-term international price history…" data-kn="ದೀರ್ಘಕಾಲದ ಅಂತರರಾಷ್ಟ್ರೀಯ ಬೆಲೆ ಇತಿಹಾಸ ಲೋಡ್ ಆಗುತ್ತಿದೆ…">Loading the long-term international price history…</p>
+    </div>
+    <span class="chart-source-label" data-en="12-month seasonal outlook · INR/kg" data-kn="12 ತಿಂಗಳ ಋತುಮಾನ ಮುನ್ಸೂಚನೆ · ರೂ./ಕೆಜಿ">12-month seasonal outlook · INR/kg</span>
+  </div>
+  <div class="international-summary">
+    <div>
+      <span data-en="Seasonal model: average past error" data-kn="ಋತುಮಾನ ಮಾದರಿ: ಹಿಂದಿನ ಸರಾಸರಿ ದೋಷ">Seasonal model: average past error</span>
+      <strong id="international-mae">—</strong>
+      <small data-en="Average difference between this model's estimates and actual prices in past checks. Lower is better." data-kn="ಹಿಂದಿನ ಪರಿಶೀಲನೆಗಳಲ್ಲಿ ಈ ಮಾದರಿಯ ಅಂದಾಜು ಮತ್ತು ನಿಜವಾದ ಬೆಲೆಗಳ ಸರಾಸರಿ ವ್ಯತ್ಯಾಸ. ಕಡಿಮೆ ಇದ್ದರೆ ಉತ್ತಮ.">Average difference between this model's estimates and actual prices in past checks. Lower is better.</small>
+    </div>
+    <div>
+      <span data-en="Simple last-year method: average past error" data-kn="ಕಳೆದ ವರ್ಷದ ಸರಳ ವಿಧಾನ: ಹಿಂದಿನ ಸರಾಸರಿ ದೋಷ">Simple last-year method: average past error</span>
+      <strong id="international-naive-mae">—</strong>
+      <small data-en="This comparison assumes each month will be like the same month last year." data-kn="ಈ ಹೋಲಿಕೆ ಪ್ರತಿ ತಿಂಗಳ ಬೆಲೆ ಕಳೆದ ವರ್ಷದ ಅದೇ ತಿಂಗಳಂತಿರುತ್ತದೆ ಎಂದು ಊಹಿಸುತ್ತದೆ.">This comparison assumes each month will be like the same month last year.</small>
+    </div>
+    <div>
+      <span data-en="Past 12-month test rounds" data-kn="ಹಿಂದಿನ 12 ತಿಂಗಳ ಪರೀಕ್ಷಾ ಸುತ್ತುಗಳು">Past 12-month test rounds</span>
+      <strong id="international-origins">—</strong>
+      <small data-en="Each round checks a different historical start date against the following year." data-kn="ಪ್ರತಿ ಸುತ್ತು ಬೇರೆ ಹಿಂದಿನ ಆರಂಭದ ತಿಂಗಳಿಂದ ಮುಂದಿನ ವರ್ಷದ ಅಂದಾಜನ್ನು ಪರಿಶೀಲಿಸುತ್ತದೆ.">Each round checks a different historical start date against the following year.</small>
+    </div>
+  </div>
+  <div class="table-container seasonal-table-wrap">
+    <table class="future-table">
+      <thead><tr>
+        <th data-en="Calendar month" data-kn="ಕ್ಯಾಲೆಂಡರ್ ತಿಂಗಳು">Calendar month</th>
+        <th data-en="Average change vs previous month" data-kn="ಹಿಂದಿನ ತಿಂಗಳಿಗೆ ಹೋಲಿಸಿದ ಸರಾಸರಿ ಬದಲಾವಣೆ">Average change vs previous month</th>
+        <th data-en="Typical size of change" data-kn="ಬದಲಾವಣೆಯ ಸಾಮಾನ್ಯ ಪ್ರಮಾಣ">Typical size of change</th>
+        <th data-en="Times up / down" data-kn="ಏರಿಕೆ / ಇಳಿಕೆಯ ಬಾರಿ">Times up / down</th>
+      </tr></thead>
+      <tbody id="seasonality-rows"><tr><td colspan="4">—</td></tr></tbody>
+    </table>
+  </div>
+  <p class="international-note" data-en="How to read the table: Average change shows the usual direction. Typical size shows how much prices moved, whether up or down. Times up/down counts the historical months." data-kn="ಪಟ್ಟಿ ಓದುವ ವಿಧಾನ: ಸರಾಸರಿ ಬದಲಾವಣೆ ಸಾಮಾನ್ಯ ದಿಕ್ಕನ್ನು ತೋರಿಸುತ್ತದೆ. ಸಾಮಾನ್ಯ ಪ್ರಮಾಣವು ಬೆಲೆ ಏರಿದರೂ ಇಳಿದರೂ ಎಷ್ಟು ಚಲಿಸಿದೆ ಎಂದು ತೋರಿಸುತ್ತದೆ. ಏರಿಕೆ/ಇಳಿಕೆಯ ಬಾರಿ ಹಿಂದಿನ ತಿಂಗಳುಗಳ ಎಣಿಕೆ.">How to read the table: Average change shows the usual direction. Typical size shows how much prices moved, whether up or down. Times up/down counts the historical months.</p>
+  <p class="international-note" data-en="International indicator history is long-term market context, not a Karnataka farm-gate forecast. Historical monthly patterns may not repeat." data-kn="ಅಂತರರಾಷ್ಟ್ರೀಯ ಸೂಚ್ಯಂಕ ಇತಿಹಾಸವು ದೀರ್ಘಕಾಲದ ಮಾರುಕಟ್ಟೆ ಮಾಹಿತಿ ಮಾತ್ರ; ಇದು ಕರ್ನಾಟಕದ ರೈತರಿಗೆ ಸಿಗುವ ಬೆಲೆಯ ಮುನ್ಸೂಚನೆ ಅಲ್ಲ. ಹಿಂದಿನ ಮಾಸಿಕ ಮಾದರಿಗಳು ಮತ್ತೆ ಸಂಭವಿಸುವ ಖಚಿತತೆ ಇಲ್ಲ.">International indicator history is long-term market context, not a Karnataka farm-gate forecast. Historical monthly patterns may not repeat.</p>
+</section>
+
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/future_price.js') }}"></script>
+{% endblock %}

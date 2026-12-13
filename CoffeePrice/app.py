@@ -1,7 +1,9 @@
-from flask import Flask, render_template, request, redirect, url_for, flash, jsonify
+from flask import Flask, render_template, request, flash, jsonify
 from config import Config
 from database import get_db_connection
 from routes.prices import prices_bp
+from services.future_price import get_future_price_forecast
+from services.international_seasonality import get_international_seasonal_outlook
 
 app = Flask(__name__)
 app.config.from_object(Config)
@@ -81,6 +83,39 @@ def health():
         return jsonify(status="ok", database="connected")
     except Exception as exc:
         return jsonify(status="error", database="disconnected", detail=str(exc)), 500
+
+@app.route("/future-price")
+def future_price_page():
+    return render_template("future_price.html")
+
+@app.route("/api/future-price")
+def future_price_api():
+    coffee_type = request.args.get("type", "Arabica")
+    product_form = request.args.get("form", "Parchment")
+    if coffee_type not in ("Arabica", "Robusta"):
+        return jsonify(error="Unsupported coffee type."), 400
+    if product_form not in ("Parchment", "Cherry"):
+        return jsonify(error="Unsupported Karnataka coffee form."), 400
+    try:
+        return jsonify(get_future_price_forecast(coffee_type, product_form))
+    except ValueError as exc:
+        return jsonify(error=str(exc)), 422
+    except Exception as exc:
+        app.logger.error("Could not build 7-day forecast: %s", exc)
+        return jsonify(error="Unable to load Coffee Board report history for this forecast."), 500
+
+@app.route("/api/international-seasonality")
+def international_seasonality_api():
+    coffee_type = request.args.get("type", "Arabica")
+    if coffee_type not in ("Arabica", "Robusta"):
+        return jsonify(error="Unsupported coffee type."), 400
+    try:
+        return jsonify(get_international_seasonal_outlook(coffee_type))
+    except ValueError as exc:
+        return jsonify(error=str(exc)), 422
+    except Exception as exc:
+        app.logger.error("Could not build international seasonal outlook: %s", exc)
+        return jsonify(error="Unable to load the international monthly price outlook."), 500
 
 if __name__ == "__main__":
        app.run(host="0.0.0.0", port=5000, debug=True)

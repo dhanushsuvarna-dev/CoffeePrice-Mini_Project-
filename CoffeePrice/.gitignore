@@ -7,3 +7,4 @@ instance/
 .pytest_cache/
 logs/
 data/coffee_board_pdfs/
+data/coffee_board_manual_pdfs/

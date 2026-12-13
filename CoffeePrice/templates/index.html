@@ -110,7 +110,7 @@
     <div class="trend-heading">
       <div>
         <h3 data-en="Historical Price Movement" data-kn="ಐತಿಹಾಸಿಕ ಬೆಲೆ ಬದಲಾವಣೆ">Historical Price Movement</h3>
-        <p data-en="Recent views show Karnataka raw prices; long-term views show international historical prices." data-kn="ಇತ್ತೀಚಿನ ಅವಧಿಯಲ್ಲಿ ಕರ್ನಾಟಕದ ಕಚ್ಚಾ ಬೆಲೆಗಳು; ದೀರ್ಘಾವಧಿಯಲ್ಲಿ ಅಂತರರಾಷ್ಟ್ರೀಯ ಐತಿಹಾಸಿಕ ಬೆಲೆಗಳು ಕಾಣಿಸುತ್ತವೆ.">Recent views show Karnataka raw prices; long-term views show international historical prices.</p>
+        <p data-en="7 reports, 30 days, 1 year, 2 years, and 5 years show Karnataka Coffee Board prices. MAX switches to international monthly history." data-kn="7 ವರದಿಗಳು, 30 ದಿನಗಳು, 1 ವರ್ಷ, 2 ವರ್ಷಗಳು ಮತ್ತು 5 ವರ್ಷಗಳು ಕರ್ನಾಟಕ ಕಾಫಿ ಮಂಡಳಿ ಬೆಲೆಗಳನ್ನು ತೋರಿಸುತ್ತವೆ. MAX ಅಂತರರಾಷ್ಟ್ರೀಯ ಮಾಸಿಕ ಇತಿಹಾಸಕ್ಕೆ ಬದಲಾಗುತ್ತದೆ.">7 reports, 30 days, 1 year, 2 years, and 5 years show Karnataka Coffee Board prices. MAX switches to international monthly history.</p>
       </div>
       <div class="chart-controls">
         <span id="chart-source-label" class="chart-source-label">Karnataka raw prices</span>
@@ -119,17 +119,17 @@
           <span data-en="Form" data-kn="ಕಾಫಿ ರೂಪ">Form</span>
           <select id="chart-form" aria-label="Karnataka coffee form" data-en-aria="Karnataka coffee form" data-kn-aria="ಕರ್ನಾಟಕ ಕಾಫಿಯ ರೂಪ"><option value="Parchment" data-en="Parchment" data-kn="ಪಾರ್ಚ್‌ಮೆಂಟ್">Parchment</option><option value="Cherry" data-en="Cherry" data-kn="ಚೆರಿ">Cherry</option></select>
         </label>
-        <select id="chart-days" aria-label="Date range" data-en-aria="Date range" data-kn-aria="ದಿನಾಂಕದ ಅವಧಿ"><option value="7" data-en="7 latest reports" data-kn="ಕೊನೆಯ 7 ವರದಿಗಳು">7 latest reports</option><option value="30" data-en="30 days" data-kn="30 ದಿನಗಳು">30 days</option><option value="5y" data-en="5 years" data-kn="5 ವರ್ಷಗಳು">5 years</option><option value="all" data-en="MAX" data-kn="ಗರಿಷ್ಠ">MAX</option></select>
+        <select id="chart-days" aria-label="Date range" data-en-aria="Date range" data-kn-aria="ದಿನಾಂಕದ ಅವಧಿ"><option value="7" data-en="7 latest reports" data-kn="ಕೊನೆಯ 7 ವರದಿಗಳು">7 latest reports</option><option value="30" data-en="30 days" data-kn="30 ದಿನಗಳು">30 days</option><option value="1y" data-en="1 year" data-kn="1 ವರ್ಷ">1 year</option><option value="2y" data-en="2 years" data-kn="2 ವರ್ಷಗಳು">2 years</option><option value="5y" data-en="5 years" data-kn="5 ವರ್ಷಗಳು">5 years</option><option value="all" data-en="MAX" data-kn="ಗರಿಷ್ಠ">MAX</option></select>
       </div>
     </div>
     <div class="chart-wrap"><canvas id="price-chart"></canvas></div>
-    <p id="chart-message" class="note" data-en="The 7-report view uses the latest available Coffee Board reports; 30 days uses the calendar date range. 5-year/MAX uses monthly international historical CSV data." data-kn="7 ವರದಿ ದೃಶ್ಯವು ಲಭ್ಯವಿರುವ ಇತ್ತೀಚಿನ ಕಾಫಿ ಮಂಡಳಿ ವರದಿಗಳನ್ನು ಬಳಸುತ್ತದೆ; 30 ದಿನಗಳು ಕ್ಯಾಲೆಂಡರ್ ದಿನಾಂಕದ ಅವಧಿಯನ್ನು ಬಳಸುತ್ತವೆ. 5 ವರ್ಷ/ಗರಿಷ್ಠಕ್ಕೆ ಮಾಸಿಕ ಅಂತರರಾಷ್ಟ್ರೀಯ CSV ಬೆಲೆ ಇತಿಹಾಸ ಬಳಸಲಾಗುತ್ತದೆ.">The 7-report view uses the latest available Coffee Board reports; 30 days uses the calendar date range. 5-year/MAX uses monthly international historical CSV data.</p>
+    <p id="chart-message" class="note" data-en="7 reports, 30 days, 1 year, 2 years, and 5 years use daily Karnataka reports. MAX uses monthly international history." data-kn="7 ವರದಿಗಳು, 30 ದಿನಗಳು, 1 ವರ್ಷ, 2 ವರ್ಷಗಳು ಮತ್ತು 5 ವರ್ಷಗಳು ಕರ್ನಾಟಕದ ದೈನಂದಿನ ವರದಿಗಳನ್ನು ಬಳಸುತ್ತವೆ. MAX ಮಾಸಿಕ ಅಂತರರಾಷ್ಟ್ರೀಯ ಇತಿಹಾಸವನ್ನು ಬಳಸುತ್ತದೆ.">7 reports, 30 days, 1 year, 2 years, and 5 years use daily Karnataka reports. MAX uses monthly international history.</p>
   </div>
   <div class="trend-box reveal">
     <div class="trend-icon">📈</div>
-    <h3 data-en="Best Time to Sell" data-kn="ಮಾರಾಟಕ್ಕೆ ಸೂಕ್ತ ಸಮಯ">Best Time to Sell</h3>
-    <p data-en="Our rule-based indicator will use recent price movement to provide a simple market signal. It is an informational aid, not a guaranteed prediction." data-kn="ಇತ್ತೀಚಿನ ಬೆಲೆ ಬದಲಾವಣೆಯ ಆಧಾರದ ಮೇಲೆ ಸರಳ ಮಾರುಕಟ್ಟೆ ಸೂಚನೆಯನ್ನು ನೀಡಲಾಗುತ್ತದೆ. ಇದು ಮಾಹಿತಿಗಾಗಿ ಮಾತ್ರ; ಖಚಿತ ಭವಿಷ್ಯವಾಣಿ ಅಲ್ಲ.">Our rule-based indicator will use recent price movement to provide a simple market signal. It is an informational aid, not a guaranteed prediction.</p>
-    <span id="sell-suggestion" data-en="Suggestion will appear after sufficient verified price history is available." data-kn="ಸಾಕಷ್ಟು ಪರಿಶೀಲಿತ ಬೆಲೆ ಇತಿಹಾಸ ಲಭ್ಯವಾದ ನಂತರ ಸೂಚನೆ ಕಾಣಿಸುತ್ತದೆ.">Suggestion will appear after sufficient verified price history is available.</span>
+    <h3 data-en="Future Price Outlook" data-kn="ಭವಿಷ್ಯದ ಬೆಲೆ ಮುನ್ಸೂಚನೆ">Future Price Outlook</h3>
+    <p data-en="Open the separate Future Price page to see a seven-day chart, daily estimates, and cautious Hold/Sell suggestions." data-kn="ಏಳು ದಿನಗಳ ಚಾರ್ಟ್, ದೈನಂದಿನ ಅಂದಾಜುಗಳು ಮತ್ತು ಎಚ್ಚರಿಕೆಯ ಕಾಯಿರಿ/ಮಾರಾಟ ಸಲಹೆಗಳನ್ನು ನೋಡಲು ಭವಿಷ್ಯ ಬೆಲೆ ಪುಟವನ್ನು ತೆರೆಯಿರಿ.">Open the separate Future Price page to see a seven-day chart, daily estimates, and cautious Hold/Sell suggestions.</p>
+    <a class="future-page-link" href="{{ url_for('future_price_page') }}" data-en="View Future Price" data-kn="ಭವಿಷ್ಯ ಬೆಲೆ ನೋಡಿ">View Future Price</a>
   </div>
 </section>
 {% endblock %}

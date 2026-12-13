@@ -2,7 +2,7 @@ import csv
 from datetime import date, datetime
 from pathlib import Path
 
-from flask import Blueprint, render_template, request, jsonify
+from flask import Blueprint, request, jsonify
 from database import get_db_connection
 from services.monthly_market_csv import OUTPUT_PATH as MONTHLY_MARKET_CSV
 
@@ -11,11 +11,15 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 HISTORY_DIR = PROJECT_ROOT / "data" / "history"
 
 
-def _five_years_ago(day):
+def _years_ago(day, years):
     try:
-        return day.replace(year=day.year - 5)
+        return day.replace(year=day.year - years)
     except ValueError:
-        return day.replace(year=day.year - 5, day=28)
+        return day.replace(year=day.year - years, day=28)
+
+
+def _five_years_ago(day):
+    return _years_ago(day, 5)
 
 
 def _read_monthly_history_csv(coffee_type, period):
@@ -55,20 +59,6 @@ def _read_monthly_market_csv(market_type, coffee_type, product_form, period):
                 "high": float(row["price_high_inr_per_kg"]),
             })
     return jsonify(rows)
-
-@prices_bp.route("/dashboard")
-def dashboard():
-    conn = get_db_connection()
-    cursor = conn.cursor(dictionary=True)
-    cursor.execute("""
-        SELECT coffee_type, price, unit, source, recorded_at
-        FROM coffee_prices
-        ORDER BY recorded_at DESC LIMIT 20
-    """)
-    prices = cursor.fetchall()
-    cursor.close()
-    conn.close()
-    return render_template("dashboard.html", prices=prices)
 
 @prices_bp.route("/api/prices")
 def price_history():
@@ -121,13 +111,38 @@ def market_price_history():
     if market_type == "ICO_INDICATOR":
         product_form = "International indicator"
 
-    if period in ("5y", "all"):
+    if period in ("5y", "all") and market_type == "ICO_INDICATOR":
         try:
             return _read_monthly_market_csv(market_type, coffee_type, product_form, period)
         except (OSError, KeyError, ValueError) as exc:
             return jsonify(error=f"Could not read the monthly Coffee Board CSV: {exc}"), 500
 
     params = [market_type, coffee_type, product_form]
+    if period in ("1y", "2y", "5y", "all") and market_type == "KARNATAKA_RAW":
+        date_filter = ""
+        if period != "all":
+            date_filter = "AND report_date >= %s"
+            params.append(_years_ago(date.today(), int(period[:-1])))
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
+        try:
+            cursor.execute(
+                f"""SELECT report_date AS date, price_low, price_high
+                    FROM coffee_market_prices
+                    WHERE market_type=%s AND coffee_type=%s AND product_form=%s
+                    {date_filter}
+                    ORDER BY report_date""",
+                tuple(params),
+            )
+            rows = cursor.fetchall()
+        finally:
+            cursor.close()
+            connection.close()
+        return jsonify([
+            {"date": row["date"].isoformat(), "low": float(row["price_low"]), "high": float(row["price_high"])}
+            for row in rows
+        ])
+
     try:
         days = min(max(int(period), 1), 3650)
     except ValueError:

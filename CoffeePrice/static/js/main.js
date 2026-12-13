@@ -126,7 +126,9 @@ function updateActiveNav() {
     if (section.getBoundingClientRect().top <= window.innerHeight * 0.4) current = section.id;
   });
   navLinks.forEach((link) => {
-    link.classList.toggle("active", Boolean(current) && link.hash === `#${current}`);
+    if (link.hash) {
+      link.classList.toggle("active", Boolean(current) && link.hash === `#${current}`);
+    }
   });
 }
 window.addEventListener("scroll", updateActiveNav, { passive: true });

@@ -20,7 +20,7 @@
     <a href="{{ url_for('home') }}#prices" data-en="Prices" data-kn="ಬೆಲೆಗಳು">Prices</a>
     <a href="{{ url_for('home') }}#calculator" data-en="Calculator" data-kn="ಬೆಲೆ ಲೆಕ್ಕಾಚಾರ">Calculator</a>
     <a href="{{ url_for('home') }}#trends" data-en="Trends" data-kn="ಬೆಲೆ ಪ್ರವೃತ್ತಿ">Trends</a>
-    <a href="{{ url_for('prices.dashboard') }}" data-en="Price History" data-kn="ಬೆಲೆ ಇತಿಹಾಸ">Price History</a>
+    <a href="{{ url_for('future_price_page') }}" class="{{ 'active' if request.endpoint == 'future_price_page' else '' }}" aria-current="{{ 'page' if request.endpoint == 'future_price_page' else 'false' }}" data-en="Future Price" data-kn="ಭವಿಷ್ಯ ಬೆಲೆ">Future Price</a>
     <label class="price-unit-control" for="price-unit">
       <span data-en="Show prices per" data-kn="ಬೆಲೆ ಪ್ರತಿ">Show prices per</span>
       <select id="price-unit" aria-label="Market price unit" data-en-aria="Market price unit" data-kn-aria="ಬೆಲೆ ಘಟಕ">
