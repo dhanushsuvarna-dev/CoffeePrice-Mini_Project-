@@ -192,6 +192,8 @@ tbody tr:hover { background: #e9eee2; }
 .future-intro h2 { color: var(--roast); font-size: clamp(27px, 4vw, 38px); }
 .future-intro > p:not(.eyebrow) { max-width: 760px; margin-top: 7px; color: var(--muted); }
 .future-controls { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+.forecast-tools { display: flex; align-items: flex-end; justify-content: flex-end; flex-wrap: wrap; gap: 12px; }
+.forecast-tools .future-controls { margin-top: 0; }
 .future-controls label { display: grid; gap: 5px; color: var(--roast); font-size: 12px; font-weight: 600; }
 .future-controls select { min-width: 165px; padding: 10px 12px; border: 1px solid #cfd9ca; border-radius: 10px; color: var(--ink); background: #fffdf6; }
 .future-summary { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin: 18px 0; padding: 17px; }
@@ -230,8 +232,8 @@ tbody tr:hover { background: #e9eee2; }
 .future-badge, .forecast-badge { display: inline-block; min-width: 82px; padding: 5px 13px; border: 1px solid transparent; border-radius: 999px; font-size: 12px; font-weight: 700; }
 .forecast-badge.hold { border-color: #c8ddc4; color: #315e35; background: #e8f2e6; }
 .forecast-badge.sell { border-color: #edc9c5; color: #9c352e; background: #fae9e7; }
-.future-disclaimer { margin-top: 20px; padding: 20px 23px; border-left: 5px solid var(--caramel); }
-.future-disclaimer strong { color: var(--roast); }
+.future-disclaimer { margin-top: 20px; padding: 20px 23px; border: 1px solid #eadb9b; border-left: 5px solid var(--caramel); background: #fff9df; }
+.future-disclaimer strong { color: #b13c34; }
 .future-disclaimer p, .future-disclaimer small { display: block; margin-top: 5px; color: var(--muted); font-size: 12px; }
 .future-disclaimer small { margin-top: 10px; }
 .international-outlook-panel { margin-top: 30px; }
@@ -276,6 +278,8 @@ footer p { margin-top: 7px; color: #d5dfd2; font-size: 13px; }
   .international-summary { grid-template-columns: 1fr; }
   .forecast-view-toggle { width: 100%; flex-direction: column; }
   .forecast-view-toggle button { width: 100%; }
+  .forecast-tools { width: 100%; align-items: stretch; flex-direction: column; }
+  .forecast-tools .future-controls { width: 100%; }
 }
 @media (max-width: 500px) {
   .header { min-height: 275px; background-position: 68% center; }
@@ -359,3 +363,40 @@ html[lang="kn"] .international-summary span { font-size: 13px; }
 html[lang="kn"] .international-summary strong { font-size: 17px; }
 html[lang="kn"] .international-summary small { font-size: 12px; }
 html[lang="kn"] footer p { font-size: 15px; line-height: 1.7; }
+
+/* Compact bilingual Gemini chat helper. */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.faq-chat { position: fixed; right: 22px; bottom: 20px; z-index: 1200; font-family: 'Poppins', 'Segoe UI', sans-serif; }
+.faq-chat-toggle { display: flex; align-items: center; gap: 9px; padding: 13px 18px; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; color: #fffdf6; background: var(--espresso); box-shadow: 0 9px 28px rgba(24,37,29,.28); font-size: 14px; font-weight: 600; cursor: pointer; }
+.faq-chat-toggle:hover { background: var(--leaf); }
+.faq-chat-panel { display: flex; flex-direction: column; position: absolute; right: 0; bottom: 68px; width: min(380px, calc(100vw - 28px)); height: min(570px, calc(100vh - 115px)); overflow: hidden; border: 1px solid #dfe5d9; border-radius: 18px; background: var(--paper); box-shadow: 0 18px 55px rgba(24,37,29,.25); }
+.faq-chat-panel[hidden] { display: none; }
+.faq-chat-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 17px; color: #fffdf6; background: var(--espresso); }
+.faq-chat-heading strong, .faq-chat-heading small { display: block; }
+.faq-chat-heading strong { font-size: 15px; }
+.faq-chat-heading small { margin-top: 2px; color: #dce5d8; font-size: 10px; }
+.faq-chat-close { width: 32px; height: 32px; border: 1px solid rgba(255,255,255,.35); border-radius: 50%; color: #fff; background: transparent; font-size: 23px; line-height: 1; cursor: pointer; }
+.faq-chat-messages { display: flex; flex: 1; flex-direction: column; gap: 9px; min-height: 100px; overflow-y: auto; padding: 15px 13px; }
+.faq-chat-bubble { max-width: 90%; padding: 10px 12px; border-radius: 14px; font-size: 12px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.faq-chat-bubble.assistant { align-self: flex-start; border: 1px solid #e5e9df; border-bottom-left-radius: 4px; color: var(--ink); background: #f1f4eb; }
+.faq-chat-bubble.user { align-self: flex-end; border-bottom-right-radius: 4px; color: #fff; background: var(--mocha); }
+.faq-chat-quick-questions { display: flex; flex-wrap: wrap; gap: 6px; max-height: 108px; overflow-y: auto; padding: 8px 12px; border-top: 1px solid #e8ebe3; }
+.faq-chat-quick-questions button { padding: 6px 9px; border: 1px solid #d4dfd0; border-radius: 999px; color: var(--roast); background: #f7f8f1; font-size: 10px; line-height: 1.45; cursor: pointer; }
+.faq-chat-quick-questions button:hover { border-color: var(--leaf); background: #edf5eb; }
+.faq-chat-form { display: flex; gap: 7px; padding: 10px 12px; border-top: 1px solid #e8ebe3; }
+.faq-chat-form input { flex: 1; min-width: 0; padding: 10px 11px; border: 1px solid #d4dbcf; border-radius: 10px; background: #fff; font-size: 12px; }
+.faq-chat-form button { padding: 9px 12px; border: 0; border-radius: 10px; color: #fff; background: var(--espresso); font-size: 12px; font-weight: 600; cursor: pointer; }
+.faq-chat-note { padding: 0 13px 11px; color: var(--muted); font-size: 9px; line-height: 1.5; }
+html[lang="kn"] .faq-chat { font-family: 'Noto Serif Kannada', serif; }
+html[lang="kn"] .faq-chat-toggle { font-size: 15px; }
+html[lang="kn"] .faq-chat-heading strong { font-size: 16px; }
+html[lang="kn"] .faq-chat-heading small { font-size: 12px; }
+html[lang="kn"] .faq-chat-bubble { font-size: 13px; line-height: 1.8; }
+html[lang="kn"] .faq-chat-quick-questions button { font-size: 11px; }
+html[lang="kn"] .faq-chat-form input, html[lang="kn"] .faq-chat-form button { font-size: 13px; }
+html[lang="kn"] .faq-chat-note { font-size: 11px; }
+@media (max-width: 500px) {
+  .faq-chat { right: 12px; bottom: 12px; }
+  .faq-chat-panel { right: 0; bottom: 63px; height: min(560px, calc(100dvh - 95px)); }
+  .faq-chat-toggle { padding: 11px 15px; }
+}

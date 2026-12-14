@@ -1,0 +1,316 @@
+COFFEEPRICE - TECHNICAL PROJECT DOCUMENTATION
+VTU Mini Project | Prepared 14 December 2026
+
+PURPOSE AND STATUS
+------------------
+This is a presentation and viva guide explaining the current CoffeePrice implementation, modules, data flow, algorithms, integration testing, problem solving, mid-stage result, and the decision not to use API Ninjas for displayed farmer prices.
+
+CoffeePrice is a working student prototype, not a production market advisory service. Coffee Board reference values and an individual farmer's buyer offer can differ. Predictions are experimental and are not guaranteed advice.
+
+1. PROJECT SUMMARY
+------------------
+Project: CoffeePrice - Live Coffee Market Rate Aggregator for Farmers
+Region: Karnataka coffee-growing belt
+Products: Arabica and Robusta; Parchment and Cherry forms
+Display units: INR per kilogram or INR per 50 kg bag
+Accounts: No login or registration is in scope.
+
+The application combines Coffee Board report data and supplied historical monthly CSV data in a Flask web application. It stores imported daily reports in MySQL, displays reference prices and trends, calculates approximate bag value, and provides cautious experimental outlooks. A Gemini-powered help chatbot answers questions about using the application. Gemini is not the market-price source.
+
+2. TECHNOLOGY USED
+------------------
+Frontend: HTML/Jinja templates, CSS, browser JavaScript, Chart.js.
+Backend: Python 3, Flask, mysql-connector-python, requests, python-dotenv.
+PDF processing: pdfplumber.
+Data processing: Python csv, datetime, math/statistics helpers, and custom pure-Python algorithms. The current models do not require Pandas or statsmodels.
+Database: MySQL database named coffeeprice. MySQL Workbench is used to create/manage the database.
+Files: supplied monthly history and generated Coffee Board monthly snapshots under data/history; downloaded reports under data/coffee_board_pdfs/YYYY/MM; local secrets in .env.
+
+Chart.js is loaded from a CDN, so chart display needs internet access unless the library is later hosted locally. The chatbot also needs internet access to contact Gemini.
+
+3. ARCHITECTURE AND MODULES
+---------------------------
+app.py
+  Creates the Flask app, sets configuration/security headers, registers routes, renders dashboard/Future Price pages, and provides JSON endpoints: /health, /api/chat, /api/future-price, /api/international-seasonality.
+
+config.py
+  Loads MySQL/Gemini values from environment variables and .env. Debug defaults off. A strong configured SECRET_KEY is used; an unpredictable local fallback is generated if the configured value is missing/short. A request-size cap and safer session cookie defaults are configured.
+
+database.py
+  Opens a MySQL connection using config.py. The app continues to use MySQL, not SQLite.
+
+routes/prices.py
+  Provides /api/prices and /api/market-prices. It validates query values, reads long-term history from CSV and daily/local history from MySQL, and converts database values to JSON. SQL values use parameter placeholders.
+
+services/coffee_board_pdf.py
+  Requests Coffee Board Market Info/archive pages, handles ASP.NET hidden form fields and postbacks, validates PDF responses, extracts dates/tables/text using pdfplumber and parsing helpers, and saves dated reports when requested.
+
+scripts/import_coffee_board_pdf.py
+  Downloads/parses the current Coffee Board report, imports/refreshes MySQL records, and refreshes monthly CSVs.
+
+scripts/import_local_coffee_board_pdfs.py
+  Recursively processes a folder of saved PDFs, imports valid rows in batches, and rebuilds generated CSV outputs. It is designed to be rerun for the same report dates.
+
+services/monthly_market_csv.py
+  Queries MySQL and writes monthly snapshot and local training CSV files. It writes a temporary file then replaces the output to reduce risk of incomplete files.
+
+services/future_price.py
+  Loads Karnataka daily report midpoints from MySQL, fits Holt damped-trend smoothing, backtests seven-day estimates and creates a cautious Sell/Hold label.
+
+services/international_seasonality.py
+  Reads monthly international Arabica/Robusta CSV history, computes calendar-month movement patterns and an experimental 12-month outlook. An in-process cache avoids repeating the same CSV calculation during a running process.
+
+services/gemini_chat.py
+  Calls Google's Gemini generateContent REST endpoint from the server. The key is not placed in browser JavaScript or HTML. Chat history is limited before sending; answer guidance tells Gemini not to invent live prices or personalized selling advice.
+
+static/js/main.js
+  Handles Kannada/English text, price unit switching, bag calculator validation/math, and interface behavior.
+
+static/js/dashboard.js
+  Requests chart data from Flask and draws the Trends chart using Chart.js.
+
+static/js/future_price.js
+  Requests local/international forecast JSON, displays price summary/table/chart and responds to language/type/unit changes.
+
+static/js/faq_chat.js
+  Opens/closes the chat, shows suggested questions and messages, sends a request to Flask and inserts returned text with textContent (not as HTML).
+
+templates/base.html, index.html, future_price.html
+  Shared layout and navigation; main dashboard (prices, calculator, trends); and the separate outlook page.
+
+database/schema.sql and related SQL files
+  Define MySQL tables/migrations. Main price structures include coffee_prices and coffee_market_prices. Prices in the latter are partitioned by market, variety, product form and report date.
+
+4. DATA INTEGRATION: SOURCE TO SCREEN
+-------------------------------------
+Coffee Board current/daily report workflow:
+1. The import script requests the official Coffee Board Market Info page over HTTPS.
+2. Coffee Board uses an ASP.NET web form, not a clean JSON endpoint for this report. The downloader reads hidden form values and submits the form/postback needed to retrieve a PDF.
+3. The response is checked for a PDF file signature before parsing.
+4. The publication/report date and any quote date inside the PDF are kept distinct. The chart uses the report publication date so that the displayed date matches the report being shown.
+5. pdfplumber extracts table cells and page text. Parsing helpers identify Arabica/Robusta and Parchment/Cherry labels. Invalid or missing cells are skipped instead of guessed.
+6. Karnataka bag ranges are normalized to INR/kg by dividing bag values by 50. The interface multiplies by 50 to display INR per 50 kg bag. ICO indicator values already expressed in INR/kg remain INR/kg.
+7. Data are imported/refreshed in MySQL by report date/category to make repeat imports idempotent.
+8. A monthly CSV is rebuilt from the database; Flask returns selected data as JSON; browser JavaScript draws Chart.js.
+
+This is web scraping/form submission plus PDF parsing. It is not a Coffee Board JSON market API.
+
+Historical CSV workflow:
+- Arabica_INR_KG.csv and Robusta_INR_KG.csv contain long-run international monthly history in INR/kg.
+- coffee_board_monthly.csv contains first-available monthly Coffee Board snapshots.
+- coffee_board_monthly_training.csv contains monthly aggregate Karnataka report data for analysis/training exploration.
+- These Coffee Board CSVs are separate from the international historical CSVs; do not treat them as interchangeable datasets.
+
+Gemini chatbot workflow:
+- Browser sends a question to Flask POST /api/chat.
+- Flask validates the JSON object and message length, checks key configuration and calls Gemini server-to-server.
+- The response is returned as plain text. The user interface states that messages go to Google. Users should not submit passwords, credentials, API keys or private information.
+
+5. PRICE UNITS AND CALCULATOR
+-----------------------------
+INR per 50 kg bag = INR per kg x 50.
+INR per kg = INR per 50 kg bag / 50.
+The unit selector changes displayed values, not the stored source record.
+
+The calculator accepts a positive whole number of 50 kg bags and a positive price per bag. Approximate value = bag count x price per bag. It does not include transport, fees, grade/quality, moisture, deductions or buyer-specific terms.
+
+6. PREDICTION ALGORITHMS
+------------------------
+6.1 Karnataka seven-day outlook: Holt damped-trend smoothing
+File: services/future_price.py
+
+Input and preparation:
+- The database query selects daily Karnataka reports for one coffee type/form.
+- If a report has a low/high range, the model uses its midpoint: (low + high) / 2.
+- The model fits on at most the latest 30 report observations. Metadata separately reports the total available history and the number used in the model.
+
+Plain-language algorithm:
+1. Maintain a level (smoothed estimate of today's price) and trend (estimated movement per day).
+2. Update the level with alpha=0.35 and trend with beta=0.15 as each report arrives.
+3. Use elapsed calendar days between report dates, so a weekend/holiday gap does not imply a report existed on every date.
+4. Dampen the trend by 0.9 for each further day of the forecast. A recent movement therefore fades instead of continuing indefinitely at the same speed.
+5. Produce one estimated midpoint for each of the next seven calendar days.
+
+Historical evaluation and label:
+- Rolling forecast origins over approximately the most recent year advance by five report rows at a time.
+- For each origin, the model compares a seven-day estimate with the next available report at/after the target date. It skips a case when that report is more than three days after the target, which helps with holidays/weekends.
+- MAE (Mean Absolute Error) is the average absolute difference between those historical estimates and actual midpoints, measured in INR/kg.
+- Sell threshold = max(backtest MAE, 0.5% of the latest midpoint).
+- A day is labeled SELL only when its estimate is at least that threshold below the latest midpoint. Otherwise it is HOLD.
+
+If MAE is ₹10/kg, it means tested historical estimates differed from actual prices by ₹10/kg on average. It is not a promise that a future estimate will be within ₹10/kg.
+
+Limitations: Holt smoothing does not know weather, disease, harvest supply, export rules, exchange rates, contract positioning, coffee quality or a specific buyer offer. Sell/Hold is a simple historical rule, not an optimized strategy or personal financial advice.
+
+6.2 International monthly outlook: seasonal average change + damped recent trend
+File: services/international_seasonality.py
+
+Input: Monthly international INR/kg history. The function requires at least ten years.
+
+Calculation:
+1. For consecutive months, calculate percent change = current/previous - 1. A missing-month gap is not treated as a one-month change.
+2. Group changes by calendar month (all January movements together, all February movements together, etc.).
+3. Calculate a recent 12-month compound monthly trend from the latest value and the value 12 months earlier.
+4. For each forecast month, blend that calendar month's historical mean movement and recent trend at 50% each.
+5. Damp the trend by 0.85 with each additional month.
+6. Apply the blended change to the previous forecast, generating a 12-month outlook.
+7. Backtest against a seasonal-naive baseline that uses the same months from the preceding year; report both MAEs.
+8. Summarize historical up/down counts, average changes and average absolute movement for each calendar month.
+
+This is international context, not a Karnataka farm-gate forecast.
+
+Why not use SARIMAX/XGBoost now?
+The Windows application-control policy blocked a compiled pandas DLL in the environment. A more complex model would also need leakage-safe testing and evidence it beats a simple baseline. The current transparent pure-Python methods avoid that dependency and are easier to explain, but they are still limited models.
+
+7. API NINJAS: WHY IT IS NOT IN THE PRICE DISPLAY
+-------------------------------------------------
+The API Ninjas response shared for discussion described:
+- Exchange: ICE
+- Unit: lb
+- Currency unit: USX (US cents)
+- Contract: KCH27, March 2027
+
+This is an ICE coffee futures quote. It is not a direct Coffee Board Karnataka reference or an actual local buyer offer. It does not contain Karnataka's four raw-product ranges (Arabica/Robusta x Parchment/Cherry) or quality/location adjustments. Showing it as a farmer's local selling price would be misleading.
+
+It is also quoted in US cents per pound, not INR/kg. To convert correctly, a matching-date USD/INR rate is needed:
+
+INR/kg = (API price in US cents/lb / 100) x 2.20462262 x USD/INR rate
+
+For the shared 260.4 USX/lb example: 260.4/100 = 2.604 USD/lb; multiply by 2.20462262 for USD/kg; then multiply by the matching USD-to-INR rate. Multiply the resulting INR/kg by 50 for a 50 kg display. This is a formula example, not today's converted price.
+
+Reasons API Ninjas was not added as the current farmer price source:
+- An API key only authenticates a request; it does not make a futures contract equivalent to a Karnataka buyer offer.
+- API availability, usage limits, terms, timestamps and error handling would need to be integrated and tested.
+- A separate exchange-rate source may be needed, with matching timestamps.
+- The Coffee Board report already supplies the Karnataka reference ranges and ICO indicator values used in the dashboard.
+- Adding ICE futures without clear labeling would duplicate/confuse the international context.
+
+The project does have a Gemini API integration, but that is for help-chat answers, not market price data. Coffee Board values are currently obtained through its webpages/PDF workflow. Therefore, if a project rubric specifically requires an independent international commodity-price JSON API, that requirement is not fully met yet. API Ninjas could be added later as a clearly labeled ICE futures reference after validating key access, limits, timestamps, conversion and failure behavior. It should not replace Karnataka local values.
+
+8. INTEGRATION AND INTERMEDIATE TESTING
+---------------------------------------
+Tests/checks run during development and the current review:
+- Flask application import and page rendering through Flask's test client.
+- Future Price page and forecast/international-seasonality API responses.
+- Invalid coffee names/forms/market types/date ranges; blank and oversized chat messages; malformed JSON bodies.
+- Monthly CSV routes for Arabica, Robusta and ICO indicator returned non-empty rows.
+- Seasonal outlook returned a 12-month forecast and 12 monthly summaries for both types. The pure-Python calculation completed in under 0.01 seconds per type in the test environment; this is model computation time, not end-to-end page latency.
+- MySQL query paths were exercised with fake cursors, including output conversion and cursor/connection closure on success and simulated failures.
+- Gemini success/quota behavior was tested with mocked HTTP responses. The mock confirmed backend key-header use, encoded model path, bounded history and configured timeout. Mocking does not prove the real key/account/model works.
+- Python compilation and Node JavaScript syntax checks passed.
+- Security tests confirmed debug default off, response security headers, request-size cap, non-object JSON rejection, and hidden raw DB/filesystem errors.
+
+Limits of these checks:
+- MySQL 127.0.0.1:3306 was unreachable from the isolated test environment and timed out. The user previously confirmed that local /health had connected on their Windows machine. Real database-backed cards/charts/forecasts must be checked there.
+- A real Gemini request was not verified from the isolated environment. The key must be tested locally after rotation, without sharing it.
+- Syntax and mock checks do not replace a visual desktop/mobile test.
+
+Local smoke test before demo:
+1. Start MySQL80 and check the coffeeprice database/tables.
+2. Activate the project's virtual environment and run `python app.py` from the CoffeePrice folder.
+3. Open `/health`; expect database connected.
+4. Open the dashboard, switch per-kg/per-bag, calculate several bag counts, toggle Kannada and change chart periods.
+5. Open Future Price; try both varieties/forms, verify the visible report date, chart and table.
+6. Ask a non-sensitive chatbot question; verify response and language.
+7. Compare one displayed report date/value with the corresponding Coffee Board PDF.
+
+9. IMPORT RESULTS AND AUTOMATION
+--------------------------------
+The user's recorded archive-import output reported 946 PDFs scanned, 944 imported/refreshed, 3,769 MySQL rows, 342 monthly snapshot rows and 228 monthly Karnataka training rows. Two reports were skipped because the Karnataka raw coffee date could not be parsed. Some reports had one invalid/missing product range; valid ranges were imported rather than guessed. These are figures from the recorded run and may change if more imports are performed.
+
+The archive importer processes dates listed by Coffee Board; weekends/holidays without a report are expected. A Windows daily task was configured for 8:00 PM. It depends on the laptop being on, connected to the internet and meeting the task's Windows logon settings; it is not a 24/7 cloud service.
+
+10. SECURITY AND PRIVACY
+------------------------
+Current measures:
+- .env is Git-ignored; never commit it.
+- Gemini credentials stay server-side and are sent to Google from Flask.
+- Chat request size/message length are bounded; chat output uses textContent.
+- User-selected SQL values use parameter placeholders; no public price-edit route is present.
+- Debug defaults off; response body limit and browser security headers are set.
+- No login/account data is collected by the current interface.
+
+Before public hosting:
+- Use HTTPS; configure COOKIE_SECURE=true.
+- Configure a persistent random SECRET_KEY (at least 32 characters).
+- Use a dedicated limited-permission MySQL user rather than root.
+- Add rate limiting to /api/chat and set/monitor Gemini quota; current code does not include a distributed rate limiter.
+- Use a production WSGI server, not Flask's built-in development server.
+- Add dependency vulnerability scanning and keep packages updated.
+
+Credential warning: a Gemini key value was accidentally present in a local .env.example change and command output during this work. The example was replaced with a placeholder. Treat that key as exposed: revoke it in Google AI Studio and use a new key only in the ignored local .env file before using or sharing the project.
+
+11. MID-STAGE RESULT AND TIMELINE ADHERENCE
+------------------------------------------
+Implemented or present in the project:
+- Flask + MySQL connection and health check (previously confirmed locally by the user).
+- Coffee Board current PDF downloader/parser and archive/local PDF importers.
+- Karnataka Arabica/Robusta Parchment/Cherry price display and separate international indicators.
+- 1 kg/50 kg display selector and 50 kg bag calculator.
+- Short and long trend views, Kannada/English toggle, Future Price page and international seasonal outlook.
+- Seven-day local outlook with backtest error and cautious Sell/Hold rule.
+- Gemini help chatbot.
+- Security hardening described in this document.
+
+Needs confirmation or remains incomplete:
+- Verify the scheduled import keeps succeeding in Windows Task Scheduler and daily log.
+- Verify live MySQL-backed page/chart/forecast behavior on the project laptop.
+- Verify real Gemini requests locally after rotating the key.
+- API Ninjas has not been integrated. If a separate international market API is mandatory, record it as pending or confirm with the project guide whether the Coffee Board PDF's ICO indicator satisfies the requirement.
+- The prediction is an experimental model, not validated commercial advice.
+
+Timeline statement:
+No original dated plan or official milestone schedule was provided in the code, so a precise on-time percentage cannot be stated honestly. The mid-stage prototype has substantial integration completed: source ingestion, storage, display, history, localization and preliminary outlooks. The practical next milestone is local end-to-end verification, documentation/demo evidence, then any remaining rubric-required API work. Stabilize existing features before adding a more complex model.
+
+12. RUBRIC PRESENTATION NOTES
+-----------------------------
+A. Integration & Intermediate Testing - sample explanation:
+"CoffeePrice integrates the Coffee Board website/PDF workflow with a Flask backend and MySQL. The importer downloads and validates reports, extracts dates and price ranges with pdfplumber, normalizes units, and stores data by report date and product. Flask endpoints provide JSON to JavaScript and Chart.js. We also use monthly CSV history for longer views and Gemini separately for help-chat responses. I tested valid/invalid inputs, CSV results, forecasting and database cleanup with mocked cursors, and Gemini response/error handling with mocked HTTP. I still need to confirm live MySQL and Gemini on the project laptop because they were unreachable from the isolated test environment."
+
+Show as evidence: source PDF, importer log, matching database row/report date, dashboard card, unit change, chart range change, forecast page and test summary.
+
+B. Technical Complexity & Problem Solving - sample explanation:
+"Coffee Board does not provide this report as a clean JSON feed. Its page uses ASP.NET postbacks and the data are in PDFs whose table layouts can vary. I handled form fields, publication versus quote dates, parsing fallbacks, invalid cells, resumable batched imports, and unit normalization. Weekends/holidays have no report, so the system uses available report dates rather than inventing values. A Windows application-control rule blocked a pandas DLL; I chose pure-Python CSV processing and transparent smoothing methods rather than making the application depend on a blocked package."
+
+C. Mid Stage Result & Timeline Adherence - sample explanation:
+"At mid-stage the application demonstrates data moving from Coffee Board reports into MySQL/CSVs and onto the farmer dashboard. The recorded archive run processed 944 of 946 PDFs. The dashboard has a bag calculator, charts, Kannada and a preliminary outlook. I am not claiming Sell/Hold is guaranteed. I am finishing laptop-based end-to-end checks and confirming with the guide whether a separate market-price API is compulsory."
+
+Do not claim a percentage complete or on-time status without a dated baseline from your team/guide. Explain completed items and remaining items separately.
+
+Suggested live demo sequence (about 5 minutes):
+1. Dashboard source/date and Karnataka reference range.
+2. Switch kg/bag; calculate a few 50 kg bags.
+3. Toggle Kannada.
+4. Trends: compare recent Karnataka daily data with MAX international monthly history; explain they are different datasets.
+5. Future Price: latest report price, estimates, chart, MAE and Sell/Hold threshold.
+6. Ask chatbot a basic help question; explain Gemini does not provide the displayed market prices.
+7. If asked, show the PDF importer and corresponding database row.
+
+13. COMMON VIVA QUESTIONS
+-------------------------
+Q: Is this a live exchange terminal?
+A: No. It displays Coffee Board reference data and supplied history. Data refresh when the import runs, so check the report date.
+
+Q: Does the project use an international price API?
+A: The Coffee Board report contains ICO indicators, and international monthly history comes from CSV. Gemini is an API for chatbot replies. API Ninjas is not in the market-price dashboard. If the rubric demands an independent commodity JSON API, that remains pending.
+
+Q: Why use the midpoint?
+A: Coffee Board gives a low/high range; the model needs one comparable time series. It uses their mean while the dashboard continues to display the range.
+
+Q: What does MAE mean?
+A: Average absolute historical forecast error. It describes previous tested estimates, not a guarantee of future accuracy.
+
+Q: When does the application say Sell?
+A: Only when the projected midpoint falls below the current midpoint by at least max(backtest MAE, 0.5% of current midpoint). Otherwise it says Hold. It is a simple suggestion, not personal financial advice.
+
+Q: Why not use the long international CSV for Karnataka's daily forecast?
+A: One is monthly international data and the other is daily Karnataka product-specific report data. They represent different markets and time scales, so the interface keeps the international pattern separate.
+
+Q: Is the app production-ready?
+A: No. It is a VTU prototype. Public hosting still needs HTTPS, rate limiting, restricted DB credentials, production hosting, dependency scanning and live-service verification.
+
+14. SHORT PRESENTATION SUMMARY
+------------------------------
+"CoffeePrice is a Flask and MySQL web application that imports Karnataka raw coffee reference prices from Coffee Board daily PDF reports and combines them with historical monthly data. It displays Arabica and Robusta Parchment/Cherry prices, converts between kg and 50 kg bag units, includes a bag calculator, charts and Kannada support, and provides preliminary local/international outlooks. PDF extraction uses pdfplumber. The local seven-day outlook uses Holt damped-trend smoothing with rolling backtesting and a cautious Sell/Hold threshold. A pure-Python seasonal-trend method analyzes international monthly history. Gemini powers the help chatbot, not the market-price feed. API Ninjas was not used because the shared payload is an ICE futures quote in US cents per pound, not a Karnataka buyer offer, and would require timestamp-matched currency conversion and clear labeling. Forecasts are experimental, not guaranteed selling advice."
+
+END OF DOCUMENT

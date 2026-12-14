@@ -5,20 +5,6 @@
   <p class="eyebrow" data-en="KARNATAKA PRICE OUTLOOK" data-kn="ಕರ್ನಾಟಕ ಬೆಲೆ ಮುನ್ಸೂಚನೆ">KARNATAKA PRICE OUTLOOK</p>
   <h2 data-en="Future Price" data-kn="ಭವಿಷ್ಯ ಬೆಲೆ">Future Price</h2>
   <p data-en="See the latest price, tomorrow’s estimate, the seven-day estimate, and a simple Sell or Hold suggestion." data-kn="ಇತ್ತೀಚಿನ ಬೆಲೆ, ನಾಳೆಯ ಅಂದಾಜು, ಏಳು ದಿನಗಳ ಅಂದಾಜು ಮತ್ತು ಮಾರಾಟ ಅಥವಾ ಕಾಯುವ ಸರಳ ಸಲಹೆಯನ್ನು ನೋಡಿ.">See the latest price, tomorrow’s estimate, the seven-day estimate, and a simple Sell or Hold suggestion.</p>
-  <div class="future-controls">
-    <label for="future-type"><span data-en="Coffee" data-kn="ಕಾಫಿ">Coffee</span>
-      <select id="future-type" aria-label="Coffee type" data-en-aria="Coffee type" data-kn-aria="ಕಾಫಿ ವಿಧ">
-        <option value="Arabica" data-en="Arabica" data-kn="ಅರೇಬಿಕಾ">Arabica</option>
-        <option value="Robusta" data-en="Robusta" data-kn="ರೊಬಸ್ಟಾ">Robusta</option>
-      </select>
-    </label>
-    <label for="future-form"><span data-en="Form" data-kn="ರೂಪ">Form</span>
-      <select id="future-form" aria-label="Coffee form" data-en-aria="Coffee form" data-kn-aria="ಕಾಫಿ ರೂಪ">
-        <option value="Parchment" data-en="Parchment" data-kn="ಪಾರ್ಚ್‌ಮೆಂಟ್">Parchment</option>
-        <option value="Cherry" data-en="Cherry" data-kn="ಚೆರಿ">Cherry</option>
-      </select>
-    </label>
-  </div>
 </section>
 
 <section class="future-summary" aria-live="polite">
@@ -55,11 +41,27 @@
   <div class="trend-heading">
     <div>
       <h3 data-en="Predicted price movement" data-kn="ಅಂದಾಜು ಬೆಲೆ ಚಲನೆ">Predicted price movement</h3>
-      <p id="future-chart-message" data-en="Loading the latest report history…" data-kn="ಇತ್ತೀಚಿನ ವರದಿ ಇತಿಹಾಸ ಲೋಡ್ ಆಗುತ್ತಿದೆ…">Loading the latest report history…</p>
+      <p id="future-chart-message" data-en="Loading the latest report history…" data-kn="ಇತ್ತೀಚಿನ ವರದಿ ಇತಿಹಾಸ ಲೋಡ್ ಆಗುತ್ತಿದೆ…">ಇತ್ತೀಚಿನ ವರದಿ ಇತಿಹಾಸ ಲೋಡ್ ಆಗುತ್ತಿದೆ…</p>
     </div>
-  <div class="forecast-view-toggle" role="tablist" aria-label="Forecast view">
-      <button id="future-view-local" class="active" type="button" role="tab" aria-selected="true" data-en="Karnataka · next 7 days" data-kn="ಕರ್ನಾಟಕ · ಮುಂದಿನ 7 ದಿನಗಳು">Karnataka · next 7 days</button>
-      <button id="future-view-international" type="button" role="tab" aria-selected="false" data-en="International · monthly pattern" data-kn="ಅಂತರರಾಷ್ಟ್ರೀಯ · ಮಾಸಿಕ ಮಾದರಿ">International · monthly pattern</button>
+    <div class="forecast-tools">
+      <div class="future-controls">
+        <label for="future-type"><span data-en="Coffee" data-kn="ಕಾಫಿ">Coffee</span>
+          <select id="future-type" aria-label="Coffee type" data-en-aria="Coffee type" data-kn-aria="ಕಾಫಿ ವಿಧ">
+            <option value="Arabica" data-en="Arabica" data-kn="ಅರೇಬಿಕಾ">Arabica</option>
+            <option value="Robusta" data-en="Robusta" data-kn="ರೊಬಸ್ಟಾ">Robusta</option>
+          </select>
+        </label>
+        <label for="future-form"><span data-en="Form" data-kn="ರೂಪ">Form</span>
+          <select id="future-form" aria-label="Coffee form" data-en-aria="Coffee form" data-kn-aria="ಕಾಫಿ ರೂಪ">
+            <option value="Parchment" data-en="Parchment" data-kn="ಪಾರ್ಚ್‌ಮೆಂಟ್">Parchment</option>
+            <option value="Cherry" data-en="Cherry" data-kn="ಚೆರಿ">Cherry</option>
+          </select>
+        </label>
+      </div>
+      <div class="forecast-view-toggle" role="tablist" aria-label="Forecast view">
+        <button id="future-view-local" class="active" type="button" role="tab" aria-selected="true" data-en="Karnataka · next 7 days" data-kn="ಕರ್ನಾಟಕ · ಮುಂದಿನ 7 ದಿನಗಳು">Karnataka · next 7 days</button>
+        <button id="future-view-international" type="button" role="tab" aria-selected="false" data-en="International · monthly pattern" data-kn="ಅಂತರರಾಷ್ಟ್ರೀಯ · ಮಾಸಿಕ ಮಾದರಿ">International · monthly pattern</button>
+      </div>
     </div>
   </div>
   <p id="shared-chart-caption" class="shared-chart-caption" data-en="Estimated Karnataka price per 50 kg bag. Solid green means the estimate rises; solid red means it falls." data-kn="50 ಕೆಜಿ ಚೀಲಕ್ಕೆ ಕರ್ನಾಟಕದ ಅಂದಾಜು ಬೆಲೆ. ಹಸಿರು ರೇಖೆ ಏರಿಕೆಯನ್ನು, ಕೆಂಪು ರೇಖೆ ಇಳಿಕೆಯನ್ನು ತೋರಿಸುತ್ತದೆ.">Estimated Karnataka price per 50 kg bag. Solid green means the estimate rises; solid red means it falls.</p>

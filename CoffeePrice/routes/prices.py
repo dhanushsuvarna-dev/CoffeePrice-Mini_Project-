@@ -2,7 +2,7 @@ import csv
 from datetime import date, datetime
 from pathlib import Path
 
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, current_app, request, jsonify
 from database import get_db_connection
 from services.monthly_market_csv import OUTPUT_PATH as MONTHLY_MARKET_CSV
 
@@ -71,27 +71,28 @@ def price_history():
         try:
             return _read_monthly_history_csv(coffee_type, period)
         except (OSError, KeyError, ValueError) as exc:
-            return jsonify(error=f"Could not read the {coffee_type} history CSV: {exc}"), 500
+            current_app.logger.error("Could not read %s history CSV: %s", coffee_type, type(exc).__name__)
+            return jsonify(error=f"Could not read the {coffee_type} history data."), 500
 
-    conn = get_db_connection()
-    cursor = conn.cursor(dictionary=True)
     try:
         days = min(max(int(period), 1), 3650)
     except ValueError:
+        return jsonify(error="Days must be a number, '5y', or 'all'."), 400
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
+    try:
+        cursor.execute("""
+            SELECT DATE(recorded_at) AS date, AVG(price) AS price
+            FROM coffee_prices
+            WHERE coffee_type=%s AND source NOT LIKE 'DEMO ONLY%%'
+              AND recorded_at >= DATE_SUB(CURDATE(), INTERVAL %s DAY)
+            GROUP BY DATE(recorded_at)
+            ORDER BY date
+        """, (coffee_type, days - 1))
+        rows = cursor.fetchall()
+    finally:
         cursor.close()
         conn.close()
-        return jsonify(error="Days must be a number, '5y', or 'all'."), 400
-    cursor.execute("""
-        SELECT DATE(recorded_at) AS date, AVG(price) AS price
-        FROM coffee_prices
-        WHERE coffee_type=%s AND source NOT LIKE 'DEMO ONLY%%'
-          AND recorded_at >= DATE_SUB(CURDATE(), INTERVAL %s DAY)
-        GROUP BY DATE(recorded_at)
-        ORDER BY date
-    """, (coffee_type, days - 1))
-    rows = cursor.fetchall()
-    cursor.close()
-    conn.close()
     return jsonify([{"date": row["date"].isoformat(), "price": float(row["price"])} for row in rows])
 
 
@@ -115,7 +116,8 @@ def market_price_history():
         try:
             return _read_monthly_market_csv(market_type, coffee_type, product_form, period)
         except (OSError, KeyError, ValueError) as exc:
-            return jsonify(error=f"Could not read the monthly Coffee Board CSV: {exc}"), 500
+            current_app.logger.error("Could not read Coffee Board monthly CSV: %s", type(exc).__name__)
+            return jsonify(error="Could not read the monthly Coffee Board history data."), 500
 
     params = [market_type, coffee_type, product_form]
     if period in ("1y", "2y", "5y", "all") and market_type == "KARNATAKA_RAW":

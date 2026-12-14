@@ -38,6 +38,28 @@
     {% endwith %}
     {% block content %}{% endblock %}
   </main>
+  <section class="faq-chat" aria-label="CoffeePrice chat assistant" data-en-aria="CoffeePrice chat assistant" data-kn-aria="ಕಾಫಿಬೆಲೆ ಚಾಟ್ ಸಹಾಯಕ">
+    <button id="faq-chat-toggle" class="faq-chat-toggle" type="button" aria-expanded="false" aria-controls="faq-chat-panel">
+      <span aria-hidden="true">☕</span> <span data-en="Ask CoffeePrice" data-kn="ಕಾಫಿಬೆಲೆಯನ್ನು ಕೇಳಿ">Ask CoffeePrice</span>
+    </button>
+    <div id="faq-chat-panel" class="faq-chat-panel" hidden>
+      <div class="faq-chat-heading">
+        <div>
+          <strong data-en="CoffeePrice Help" data-kn="ಕಾಫಿಬೆಲೆ ಸಹಾಯ">CoffeePrice Help</strong>
+          <small data-en="Ask about CoffeePrice in English or Kannada" data-kn="ಕಾಫಿಬೆಲೆ ಕುರಿತು ಕನ್ನಡ ಅಥವಾ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಕೇಳಿ">Ask about CoffeePrice in English or Kannada</small>
+        </div>
+        <button id="faq-chat-close" class="faq-chat-close" type="button" aria-label="Close help chat" data-en-aria="Close help chat" data-kn-aria="ಸಹಾಯ ಚಾಟ್ ಮುಚ್ಚಿ">×</button>
+      </div>
+      <div id="faq-chat-messages" class="faq-chat-messages" role="log" aria-live="polite" aria-relevant="additions"></div>
+      <div id="faq-chat-quick-questions" class="faq-chat-quick-questions" aria-label="Common questions" data-en-aria="Common questions" data-kn-aria="ಸಾಮಾನ್ಯ ಪ್ರಶ್ನೆಗಳು"></div>
+      <form id="faq-chat-form" class="faq-chat-form">
+        <label class="sr-only" for="faq-chat-input" data-en="Ask a question" data-kn="ಪ್ರಶ್ನೆ ಕೇಳಿ">Ask a question</label>
+        <input id="faq-chat-input" type="text" autocomplete="off" maxlength="240" placeholder="Ask about prices or the calculator…" data-en-placeholder="Ask about prices or the calculator…" data-kn-placeholder="ಬೆಲೆ ಅಥವಾ ಲೆಕ್ಕಾಚಾರದ ಬಗ್ಗೆ ಕೇಳಿ…">
+        <button type="submit" data-en="Send" data-kn="ಕಳುಹಿಸಿ">Send</button>
+      </form>
+      <p class="faq-chat-note" data-en="Powered by Gemini. Your message is sent to Google to generate a reply. Do not share passwords or private information. It cannot fetch live prices or give personal selling advice." data-kn="ಜೆಮಿನಿಯಿಂದ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ. ಉತ್ತರಿಸಲು ನಿಮ್ಮ ಸಂದೇಶವನ್ನು Google ಗೆ ಕಳುಹಿಸಲಾಗುತ್ತದೆ. ಪಾಸ್‌ವರ್ಡ್ ಅಥವಾ ಖಾಸಗಿ ಮಾಹಿತಿ ಹಂಚಬೇಡಿ. ಇದು ನೇರ ಬೆಲೆ ಪಡೆಯಲು ಅಥವಾ ವೈಯಕ್ತಿಕ ಮಾರಾಟ ಸಲಹೆ ನೀಡಲು ಸಾಧ್ಯವಿಲ್ಲ.">Powered by Gemini. Your message is sent to Google to generate a reply. Do not share passwords or private information. It cannot fetch live prices or give personal selling advice.</p>
+    </div>
+  </section>
   <footer>
     <h3>☕ CoffeePrice</h3>
     <p data-en="Making coffee market information accessible to farmers." data-kn="ಕಾಫಿ ಮಾರುಕಟ್ಟೆಯ ಮಾಹಿತಿಯನ್ನು ರೈತರಿಗೆ ಸುಲಭವಾಗಿ ಲಭ್ಯವಾಗಿಸುವುದು.">Making coffee market information accessible to farmers.</p>
@@ -45,6 +67,7 @@
     <p class="copyright" data-en="© 2026 CoffeePrice | VTU Mini Project" data-kn="© 2026 CoffeePrice | VTU ಕಿರು ಯೋಜನೆ">© 2026 CoffeePrice | VTU Mini Project</p>
   </footer>
   <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/faq_chat.js') }}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

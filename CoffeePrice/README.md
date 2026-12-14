@@ -15,12 +15,18 @@ CoffeePrice is a VTU mini-project starter for a coffee market dashboard aimed at
    pip install -r requirements.txt
    ```
 4. In MySQL Workbench, run `database/schema.sql`.
-5. Copy `.env.example` to `.env` and enter your MySQL password.
+5. Copy `.env.example` to `.env` and enter your MySQL password and Gemini API key. Keep both values in `.env`; do not commit or share that file.
 6. Start the app:
    ```powershell
    python app.py
    ```
 7. Visit `http://127.0.0.1:5000`.
+
+## Security notes
+- Keep `.env` private and out of GitHub. For a deployment, set a strong random `SECRET_KEY`, `FLASK_DEBUG=false`, and `COOKIE_SECURE=true` when serving over HTTPS. `COOKIE_SECURE=false` is only for local HTTP development.
+- `python app.py` uses Flask's development server; do not expose it as a public production service. Deploy behind a production WSGI server and HTTPS.
+- Before making the Gemini chat publicly available, add request rate limiting and configure a usage quota in Google AI Studio so automated requests cannot consume the key's allowance.
+- The app currently uses the configured MySQL account for database connections. A deployed version should use a dedicated MySQL user with only the permissions it needs instead of `root`.
 
 ## What's included
 - Responsive CoffeePrice dashboard using the uploaded visual direction
@@ -33,10 +39,12 @@ CoffeePrice is a VTU mini-project starter for a coffee market dashboard aimed at
 - Coffee Board monthly snapshot CSV for longer Karnataka raw range and ICO charts
 - Separate seven-day Karnataka price outlook with a forecast chart, daily table, and Hold/Sell suggestions
 - Kannada toggle for dashboard labels, calculator, price units, and chart messages
+- English/Kannada AI help chat powered by Gemini through the Flask backend; the API key stays out of browser code
 - Public, no-account Flask + MySQL dashboard and price history API
 - Coffee Board daily PDF download and table extraction
 
 ## Important
+- The chatbot sends its question and recent conversation to Gemini to generate an answer. Configure `GEMINI_API_KEY` in your ignored local `.env`; the key must never be added to JavaScript, templates, or GitHub. Check your Google AI Studio quota and billing for the selected model.
 - Sample SQL prices are marked DEMO ONLY and are not real market prices.
 - Coffee Board Karnataka raw prices are state-level reference ranges, not a guaranteed Udupi buyer offer. ICO indicators are international reference prices and appear separately.
 - The daily market report is fetched when the importer is run; it is not fetched on every dashboard request. Schedule it daily after confirming the manual import works.

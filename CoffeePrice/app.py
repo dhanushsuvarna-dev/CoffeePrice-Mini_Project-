@@ -4,11 +4,21 @@ from database import get_db_connection
 from routes.prices import prices_bp
 from services.future_price import get_future_price_forecast
 from services.international_seasonality import get_international_seasonal_outlook
+from services.gemini_chat import GeminiChatError, generate_chat_answer
 
 app = Flask(__name__)
 app.config.from_object(Config)
 
 app.register_blueprint(prices_bp)
+
+
+@app.after_request
+def add_security_headers(response):
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    return response
 
 @app.route("/")
 def home():
@@ -82,11 +92,43 @@ def health():
         conn.close()
         return jsonify(status="ok", database="connected")
     except Exception as exc:
-        return jsonify(status="error", database="disconnected", detail=str(exc)), 500
+        app.logger.warning("Health check could not connect to MySQL: %s", type(exc).__name__)
+        return jsonify(status="error", database="disconnected"), 500
 
 @app.route("/future-price")
 def future_price_page():
     return render_template("future_price.html")
+
+@app.route("/api/chat", methods=["POST"])
+def chat_api():
+    payload = request.get_json(silent=True) or {}
+    if not isinstance(payload, dict):
+        return jsonify(error="Request must be a JSON object."), 400
+    message = payload.get("message", "")
+    language = payload.get("language", "en")
+    history = payload.get("history", [])
+    if not isinstance(message, str) or not message.strip():
+        return jsonify(error="Please enter a question."), 400
+    if len(message) > 500:
+        return jsonify(error="Please keep your question under 500 characters."), 400
+    if language not in ("en", "kn"):
+        language = "en"
+    if not app.config.get("GEMINI_API_KEY"):
+        return jsonify(
+            error="Gemini API key is not configured.",
+            code="gemini_not_configured",
+        ), 503
+    try:
+        answer = generate_chat_answer(message.strip(), language, history)
+        return jsonify(answer=answer)
+    except GeminiChatError as exc:
+        return jsonify(error=str(exc), code=exc.code), 502
+    except Exception as exc:
+        app.logger.error("Gemini chat request failed: %s", type(exc).__name__)
+        return jsonify(
+            error="Gemini could not answer just now.",
+            code="gemini_unavailable",
+        ), 502
 
 @app.route("/api/future-price")
 def future_price_api():
@@ -118,6 +160,6 @@ def international_seasonality_api():
         return jsonify(error="Unable to load the international monthly price outlook."), 500
 
 if __name__ == "__main__":
-       app.run(host="0.0.0.0", port=5000, debug=True)
+    app.run(host="0.0.0.0", port=5000, debug=app.config["DEBUG"])
 
     
