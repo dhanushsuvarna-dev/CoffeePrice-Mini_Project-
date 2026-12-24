@@ -222,4 +222,5 @@ document.addEventListener("DOMContentLoaded", () => {
   const unitSelect = document.getElementById("price-unit");
   if (unitSelect) unitSelect.addEventListener("change", updateDisplayedPrices);
   updateDisplayedPrices();
+
 });
